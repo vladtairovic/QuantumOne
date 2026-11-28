@@ -234,7 +234,7 @@ flowchart LR
 
 1. **Interpretação** do envio e classificação dos arquivos.
 2. **Diagnóstico** de todos os circuitos no worker do Qiskit (sem IA).
-3. **Planejamento** da busca pela fila rápida de modelos (Lightning, Bolt, Laguna, Super): consultas para a
+3. **Planejamento** da busca pela fila principal de modelos (começa no Nemotron Ultra, 1/7): consultas para a
    base e para a internet, a partir do pedido e dos erros encontrados.
 4. **Base local e internet em paralelo** às correções (nenhuma das duas usa IA, então a regra de um modelo por
    vez continua valendo).
@@ -350,7 +350,7 @@ Os padrões já vêm no `compose.yaml`; o `.env` só precisa da chave. Principai
 | Variável | Padrão | Efeito |
 |---|---|---|
 | `NVIDIA_API_KEY` | vazio | Chave da fila de modelos (sem ela, respostas extrativas locais). |
-| `NVIDIA_MODELS` / `NVIDIA_MODELS_RAPIDOS` | vazio | Troca a ordem ou a lista da fila principal e da fila rápida. |
+| `NVIDIA_MODELS` | vazio | Troca a ordem ou a lista da fila de modelos. |
 | `LLM_TIMEOUT_SECONDS` | `45` | Prazo de cada modelo. |
 | `LLM_INSISTIR_SEGUNDOS` | `1800` | Por quanto tempo a fila é percorrida de novo quando todos falham. |
 | `LLM_STREAMING` | `1` | Texto ao vivo enquanto o modelo escreve. |

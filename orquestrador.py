@@ -8,8 +8,8 @@ combinação e coordena, nesta ordem:
 1. Interpretação do envio (tipo de cada arquivo, código, tracebacks, intenção).
 2. Qiskit: diagnóstico de cada circuito (worker isolado, nada é executado).
 3. LLM: correção do código inválido, sempre revalidada pelo Qiskit.
-4. Qiskit: otimização e verificação de equivalência do código válido.
-5. LLM rápida: planejamento das buscas (consultas para a base e para a internet).
+4. Qiskit: otimização e verificação de equivalência do código válido, com os resultados ideais de medição.
+5. LLM: planejamento das buscas (consultas para a base e para a internet), na fila principal.
 6. Base local primeiro (busca híbrida com várias consultas), internet como complemento.
 7. LLM: resposta final juntando pedido, resultados do Qiskit, base local e internet.
 
@@ -27,7 +27,7 @@ from uuid import uuid4
 from rag import busca_chromadb, cliente_llm, conversas, pesquisa_web, progresso, recursos, resposta_local, verificacao
 from rag.contexto import MENSAGEM_SEM_CONTEXTO, preparar_contexto
 from rag.interpretacao import interpretar
-from rag.texto import remover_marcadores_de_fonte
+from rag.texto import remover_marcadores_de_fonte, texto_ao_vivo
 from rag.prompts import INSTRUCOES_ANALISE, INSTRUCOES_CORRECAO, INSTRUCOES_PLANEJAMENTO, INSTRUCOES_PROPOSTA
 
 log = logging.getLogger(__name__)
@@ -45,6 +45,9 @@ ERROS_PASSAGEIROS_DO_WORKER = {"OPTIMIZER_BUSY", "WORKER_RESOURCE_ERROR", "INVAL
                                "OPTIMIZATION_TIMEOUT"}
 # Tipos de correção do analisador que não perdem instruções (a LLM não melhoraria o resultado).
 CORRECOES_SEM_PERDA = ("substituicao", "insercao")
+# Quando a base local cobre bem a pergunta, a internet entra só com os melhores resultados.
+COBERTURA_BASE_FORTE = 0.6
+MAX_WEB_COM_BASE_FORTE = 3
 
 
 # ---------------------------------------------------------------- interpretação
@@ -187,6 +190,9 @@ def _resumo_otimizacao(r):
             "equivalente": r.get("equivalente"), "verificacao": {k: (r.get("verificacao") or {}).get(k)
                                                                  for k in ("metodo", "garantia", "equivalente")},
             "original": {k: r["original"].get(k) for k in chaves}, "proposta": {k: r["proposta"].get(k) for k in chaves},
+            "tipos_operacoes": {"original": r["original"].get("tipos_operacoes"),
+                                "proposta": r["proposta"].get("tipos_operacoes")},
+            "fatos": r.get("fatos") or None,
             "cx_equivalentes_antes": ao.get("cx_equivalentes"), "cx_equivalentes_depois": af.get("cx_equivalentes"),
             "circuito_otimizado_qasm": r.get("circuito_otimizado_qasm", ""), "warnings": r.get("warnings", [])[:8],
             "simulacao": {k: (r.get("simulacao") or {}).get(k) for k in ("metodo", "justificativa", "memoria_statevector_bytes")},
@@ -249,7 +255,7 @@ async def analisar_circuito(candidato, perfil, rastreador, contexto_erros, diag=
             rastreador.etapa(f"Qiskit: otimizando e verificando {origem} (perfil {perfil})")
             resultado = await _worker({"code": codigo_final, "format": item["formato"] or "auto", "optimization_level": 3,
                                        "perfil": perfil, "prioridade": "dois_qubits", "hardware": None,
-                                       "extrair_construcao": True},
+                                       "extrair_construcao": True, "fatos": True},
                                       f"Otimização de {origem}")
             item["otimizacao"] = _resumo_otimizacao(resultado)
     except Exception as erro:  # um circuito com falha não interrompe os demais
@@ -321,7 +327,7 @@ def planejar(pedido_resumido, rastreador):
     try:
         gerado = cliente_llm.conversar(
             [{"role": "system", "content": INSTRUCOES_PLANEJAMENTO}, {"role": "user", "content": pedido_resumido[:6000]}],
-            cliente_llm.fila_rapida(), "Planejando a busca", rastreador.modelo, temperatura=0.1, max_tokens=800)
+            None, "Planejando a busca", rastreador.modelo, temperatura=0.1, max_tokens=800)  # fila principal (1/7)
     except cliente_llm.FilaEsgotada:
         return padrao, None
     plano = _json(gerado["texto"]) or {}
@@ -384,10 +390,19 @@ def _fonte_local(d):
             "origin": "local", "title": meta.get("titulo"), "retrieved_at": meta.get("coletado_em")}
 
 
-def _bloco_circuitos(circuitos):
+def _contagem(tipos):
+    return ", ".join(f"{nome}: {n}" for nome, n in sorted((tipos or {}).items())) or "nenhuma"
+
+
+def _bloco_circuitos(circuitos, codigos=None):
+    """Resultados do Qiskit para o prompt. ``codigos`` (origem -> código enviado) ancora a explicação no circuito real."""
+    codigos = codigos or {}
     linhas = []
     for c in circuitos:
         linhas.append(f"## {c['origem']} ({c['formato'] or 'formato desconhecido'})")
+        if codigos.get(c["origem"]):
+            linhas.append("Código enviado pelo usuário (é este circuito que deve ser explicado, exatamente como está):\n```"
+                          + (c["formato"] or "") + "\n" + codigos[c["origem"]][:6000].strip() + "\n```")
         linhas.append(f"Válido como enviado: {'sim' if c['valido_original'] else 'não'}; erros encontrados: {c['problemas']}")
         linhas += [f"- {p}" for p in c["diagnostico_resumo"][:8]]
         corr = c["correcao"]
@@ -399,11 +414,25 @@ def _bloco_circuitos(circuitos):
         o = c.get("otimizacao")
         if o:
             v = o["verificacao"]
-            linhas.append(f"Otimização (perfil {o['perfil']}, estratégia {o['estrategia_aplicada']}): portas "
-                          f"{o['original']['total_operacoes']}→{o['proposta']['total_operacoes']}, profundidade "
-                          f"{o['original']['profundidade']}→{o['proposta']['profundidade']}, CX equivalentes "
-                          f"{o['cx_equivalentes_antes']}→{o['cx_equivalentes_depois']}; verificação {v['metodo']} "
-                          f"({v['garantia']}), equivalente={v['equivalente']}.")
+            linhas.append(f"Otimização (perfil {o['perfil']}, estratégia {o['estrategia_aplicada']}): operações (size(), "
+                          f"conta medições e não conta barreira) {o['original']['total_operacoes']}→{o['proposta']['total_operacoes']}, "
+                          f"profundidade (depth()) {o['original']['profundidade']}→{o['proposta']['profundidade']}, portas de "
+                          f"dois qubits {o['original'].get('operacoes_dois_qubits')}→{o['proposta'].get('operacoes_dois_qubits')}, "
+                          f"CX equivalentes {o['cx_equivalentes_antes']}→{o['cx_equivalentes_depois']}; verificação "
+                          f"{v['metodo']} ({v['garantia']}), equivalente={v['equivalente']}.")
+            tipos = o.get("tipos_operacoes") or {}
+            if tipos.get("original") is not None:
+                linhas.append(f"Operações por tipo (count_ops(), inclui barreira e medições): original "
+                              f"{{{_contagem(tipos['original'])}}}; proposta {{{_contagem(tipos.get('proposta'))}}}. "
+                              "As transformações feitas são exatamente as diferenças entre essas contagens.")
+            distribuicao = (o.get("fatos") or {}).get("distribuicao_ideal")
+            if distribuicao:
+                resultados = ", ".join(f"{k}: {p:g}" for k, p in distribuicao["resultados"].items())
+                linhas.append(f"Probabilidades ideais calculadas pelo Qiskit para o circuito "
+                              f"{'enviado' if c['valido_original'] else 'corrigido'} ({distribuicao['tipo']}; vetor de estado "
+                              f"exato, sem ruído e sem amostragem; ordem de bits do Qiskit, qubit 0 à direita): {resultados}"
+                              + (f" e mais {distribuicao['omitidos']} resultados menores" if distribuicao.get("omitidos") else "")
+                              + ".")
             if o.get("estrategia_aplicada") == "original":
                 linhas.append("Circuito otimizado: igual ao corrigido (o motor não encontrou redução segura).")
             elif o.get("circuito_otimizado_qasm"):
@@ -433,9 +462,38 @@ def _perfil_do_usuario(usuario):
     return ("<perfil_do_usuario>\n" + "\n".join(linhas) + "\n</perfil_do_usuario>") if linhas else ""
 
 
+_PERGUNTA_DE_VERSAO = re.compile(r"vers[aã]o|version", re.IGNORECASE)
+_ASSUNTO_DE_AMBIENTE = re.compile(r"instalad|ambiente|python|aer|qiskit|pacote|depend[eê]nci|requirements", re.IGNORECASE)
+
+
+def _ambiente():
+    """Versões em execução no processo da API e as declaradas em requirements-api.txt (evidência verificável)."""
+    import platform
+    from importlib import metadata
+    from pathlib import Path
+
+    def versao(pacote):
+        try:
+            return metadata.version(pacote)
+        except metadata.PackageNotFoundError:
+            return "não instalado"
+    linhas = [f"Versões em execução no processo da API do QuantumOne (lidas agora): Python {platform.python_version()}; "
+              f"qiskit {versao('qiskit')}; qiskit-aer {versao('qiskit-aer')}."]
+    requisitos = Path(__file__).with_name("requirements-api.txt")
+    if requisitos.is_file():
+        fixadas = [l.strip() for l in requisitos.read_text(encoding="utf-8").splitlines() if l.startswith(("qiskit==", "qiskit-aer=="))]
+        if fixadas:
+            linhas.append("Declaradas em requirements-api.txt: " + ", ".join(fixadas) + ".")
+    linhas.append("Para conferir no contêiner: docker compose exec api python --version e "
+                  "docker compose exec api pip show qiskit qiskit-aer.")
+    return "<ambiente_quantumone>\n" + "\n".join(linhas) + "\n</ambiente_quantumone>"
+
+
 def montar_prompt(mensagem, interpretacao, classificados, documentos, circuitos, contexto_local, contexto_web,
-                  historico, plano, usuario=None):
+                  historico, plano, usuario=None, codigos=None):
     partes = [f"<pedido_do_usuario>\n{mensagem or '(sem texto; o usuário enviou código ou arquivos)'}\n</pedido_do_usuario>"]
+    if _PERGUNTA_DE_VERSAO.search(mensagem or "") and _ASSUNTO_DE_AMBIENTE.search(mensagem or ""):
+        partes.append(_ambiente())
     perfil = _perfil_do_usuario(usuario)
     if perfil:
         partes.append(perfil)
@@ -458,7 +516,7 @@ def montar_prompt(mensagem, interpretacao, classificados, documentos, circuitos,
             total += len(bloco)
         partes.append("<conteudo_de_arquivos>\n" + "\n\n".join(trechos) + "\n</conteudo_de_arquivos>")
     if circuitos:
-        partes.append("<resultados_qiskit>\n" + _bloco_circuitos(circuitos) + "\n</resultados_qiskit>")
+        partes.append("<resultados_qiskit>\n" + _bloco_circuitos(circuitos, codigos) + "\n</resultados_qiskit>")
     partes.append("<base_local>\n" + (contexto_local or "(nenhum trecho relevante na base local)") + "\n</base_local>")
     partes.append("<internet>\n" + (contexto_web or "(pesquisa na internet não executada ou sem resultados)") + "\n</internet>")
     partes.append("Responda ao pedido seguindo as instruções.")
@@ -601,10 +659,15 @@ async def analisar(entrada, request_id):
             web_itens, relatorio_web = await asyncio.to_thread(pesquisa_web.pesquisar, consultas_web)
         if relatorio_web and relatorio_web.get("falhas"):
             avisos.append("Algumas fontes da internet não responderam: " + ", ".join(relatorio_web["falhas"]) + ".")
+        if evidencia and evidencia.get("suficiente") and (evidencia.get("cobertura") or 0) >= COBERTURA_BASE_FORTE:
+            web_itens = web_itens[:MAX_WEB_COM_BASE_FORTE]  # a base já cobre o assunto: a internet só complementa
         fontes += pesquisa_web.como_fontes(web_itens)
         contexto_web = pesquisa_web.como_contexto(web_itens)
 
         conversation_id, versao, mensagens, historico = _historico(entrada.conversation_id)
+        if candidatos:
+            # Circuito novo no envio: o histórico traria circuitos anteriores, que a LLM confundia com o atual.
+            historico = ""
         resumo_verificacao = None
         if not dominio and not candidatos and not documentos:
             resposta, status, answer_mode, info_llm = MENSAGEM_SEM_CONTEXTO + (
@@ -612,7 +675,8 @@ async def analisar(entrada, request_id):
         else:
             prompt = montar_prompt(mensagem, interpretacao, classificados, documentos, circuitos, contexto_local,
                                    contexto_web, historico, plano,
-                                   entrada.usuario.model_dump() if entrada.usuario else None)
+                                   entrada.usuario.model_dump() if entrada.usuario else None,
+                                   codigos={c["origem"]: c["codigo"] for c in candidatos})
             if tracebacks:
                 prompt = prompt.replace("Responda ao pedido", "Erros identificados no traceback:\n" + "\n".join(
                     f"- {t['mensagem']} -> {t['correcao']['descricao']}" for t in tracebacks) + "\n\nResponda ao pedido")
@@ -623,7 +687,8 @@ async def analisar(entrada, request_id):
                     gerado = await asyncio.to_thread(
                         cliente_llm.conversar_insistente, [{"role": "system", "content": INSTRUCOES_ANALISE},
                                                            {"role": "user", "content": prompt}], None,
-                        "Redigindo a resposta", rastreador.modelo, ao_parcial=rastreador.parcial,
+                        "Redigindo a resposta", rastreador.modelo,
+                        ao_parcial=lambda modelo, texto: rastreador.parcial(modelo, texto_ao_vivo(texto)),
                         prazo_final=inicio + TEMPO_ANALISE - 30, ao_aviso=rastreador.etapa)
                     # As fontes aparecem ao lado da resposta: o texto não carrega marcadores [Fonte N]/[Web N].
                     resposta = remover_marcadores_de_fonte(gerado["texto"])

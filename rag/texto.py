@@ -76,15 +76,39 @@ def frases(texto: str) -> list[str]:
 
 
 # Marcadores de fonte que a LLM às vezes escreve no texto: [Fonte 1], [Web 2], [Fonte 1, Fonte 3], [Fonte 1][Web 2].
-_MARCADOR_FONTE = re.compile(r"[ \t]*\[(?:Fonte|Web)[ \t]*\d+(?:[ \t]*[,;][ \t]*(?:(?:Fonte|Web)[ \t]*)?\d+)*\]",
-                             re.IGNORECASE)
+_MARCADOR = r"\[(?:Fonte|Web)[ \t]*\d+(?:[ \t]*[,;][ \t]*(?:(?:Fonte|Web)[ \t]*)?\d+)*\]"
+_MARCADOR_FONTE = re.compile(r"[ \t]*" + _MARCADOR, re.IGNORECASE)
+# "(Fonte 2)" escrito como "([Fonte 2])": os parênteses só existiam por causa do marcador.
+_PARENTESES_DE_MARCADOR = re.compile(r"[ \t]*\([ \t]*" + _MARCADOR + r"(?:[ \t]*[,;]?[ \t]*" + _MARCADOR + r")*[ \t]*\)",
+                                     re.IGNORECASE)
+# Blocos ``` (inclusive um bloco ainda aberto durante o streaming) e código inline entre crases.
+_CODIGO = re.compile(r"```.*?(?:```|\Z)|`[^`\n]*`", re.DOTALL)
+_MARCADOR_INCOMPLETO = re.compile(r"[ \t]*\[(?:F|W)[^\]\n]{0,24}\Z")
+
+
+def _limpar_prosa(trecho):
+    trecho = _PARENTESES_DE_MARCADOR.sub("", trecho)
+    trecho = _MARCADOR_FONTE.sub("", trecho)
+    return re.sub(r"[ \t]+([.,;:!?)])", r"\1", trecho)  # espaço que sobrou antes da pontuação
 
 
 def remover_marcadores_de_fonte(texto: str) -> str:
-    """Tira do texto da resposta os marcadores [Fonte N]/[Web N]: a interface já lista as fontes consultadas."""
+    """Tira do texto da resposta os marcadores [Fonte N]/[Web N]: a interface já lista as fontes consultadas.
+
+    O código fica intacto: dentro de blocos e de trechos entre crases só os marcadores saem, sem mexer em
+    parênteses ou espaços (``qc.measure_all()`` continua com os parênteses).
+    """
     if not texto:
         return texto
-    limpo = _MARCADOR_FONTE.sub("", texto)
-    limpo = re.sub(r"[ \t]+([.,;:!?)])", r"\1", limpo)  # espaço que sobrou antes da pontuação
-    limpo = re.sub(r"\([ \t]*\)", "", limpo)             # parênteses que ficaram vazios
-    return re.sub(r"[ \t]+\n", "\n", limpo)
+    partes, posicao = [], 0
+    for codigo in _CODIGO.finditer(texto):
+        partes.append(_limpar_prosa(texto[posicao:codigo.start()]))
+        partes.append(_MARCADOR_FONTE.sub("", codigo.group(0)))
+        posicao = codigo.end()
+    partes.append(_limpar_prosa(texto[posicao:]))
+    return re.sub(r"[ \t]+\n", "\n", "".join(partes))
+
+
+def texto_ao_vivo(texto: str) -> str:
+    """Versão do texto parcial (streaming) mostrada enquanto o modelo escreve: sem marcadores, nem os cortados no meio."""
+    return _MARCADOR_INCOMPLETO.sub("", remover_marcadores_de_fonte(texto)) if texto else texto

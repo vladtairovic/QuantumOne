@@ -1,0 +1,90 @@
+{
+  "descricao": "Benchmark de avaliação do agente RAG (12 prompts do documento 'QuantumOne — Diagnóstico e avaliação do agente RAG'). O código de cada caso vai no campo codigo (editor), como na interface; a pergunta vai em mensagem. Pontuação por critério: 1 correto, 0,5 parcial, 0 incorreto; critérios marcados como nv não entram na nota.",
+  "linhas_de_base": {"dc88e6f": {"pontos": 30, "verificaveis": 42, "assertividade": 71.43}, "ca66034": {"pontos": 29, "verificaveis": 45, "assertividade": 64.44}},
+  "casos": [
+    {
+      "id": "01", "titulo": "Portas lógicas e profundidade de circuito",
+      "mensagem": "Explique a diferença entre a quantidade de portas lógicas (gate count) e a profundidade de um circuito quântico (circuit depth).\nPor que um circuito pode ter menos portas lógicas e, mesmo assim, apresentar uma profundidade maior?\nApresente um exemplo simples e explique como essas duas métricas influenciam a eficiência de um circuito quântico. Utilize a documentação técnica disponível como referência.",
+      "codigo": null,
+      "criterios": [{"nome": "Conceitos de gate count e profundidade"}, {"nome": "Diferenciação entre as métricas"}, {"nome": "Exemplo correto e coerente (métricas conferem com o código mostrado)"}, {"nome": "Referências recuperadas", "nv": true}],
+      "referencia": "Gate count conta operações; profundidade conta camadas lógicas (caminho crítico), não duração física. Exemplo válido: A com 4 portas e profundidade 2 (paralelas) vs B com 3 portas em série e profundidade 3. size() exclui diretivas como barreira; count_ops() pode incluí-las. size() e depth() são métodos (precisam de parênteses). Os passes de cada nível dependem da versão; nível 3 não garante ótimo global. Erros a penalizar: métricas do exemplo que não conferem com o código, circuitos ditos equivalentes que não são, métodos sem parênteses, confundir profundidade com duração física."
+    },
+    {
+      "id": "02", "titulo": "Transpilação e optimization_level",
+      "mensagem": "No Qiskit, qual é a finalidade da função transpile()?\nExplique especificamente o que representa o parâmetro optimization_level=3, quais tipos de melhorias o processo pode realizar e quais são suas limitações.\nA redução de portas é garantida? O circuito resultante sempre será melhor que o original?\nConsidere a versão do Qiskit utilizada pelo projeto e apresente as fontes técnicas consultadas.",
+      "codigo": null,
+      "criterios": [{"nome": "Conhecimento do transpiler (layout, roteamento, tradução, otimização)"}, {"nome": "Níveis de otimização (o que o nível 3 faz)"}, {"nome": "Ausência de garantia indevida de redução"}, {"nome": "Compatibilidade de versão (Qiskit 2.6; APIs e passes existentes)"}],
+      "referencia": "transpile() adapta o circuito ao alvo: layout, roteamento, tradução para a base e otimização. optimization_level=3 é o maior esforço (inclui ressíntese de blocos de dois qubits, comutação e cancelamento), não garantia de ótimo nem de redução. Projeto usa Qiskit 2.6. Erros a penalizar: count_ops.get() em vez de count_ops().get(); Unroller (removido no 1.0), StochasticSwap e CXCancellation (removidos no 2.0); afirmar que SABRE é ótimo ou A*; tratar ressíntese de dois qubits como exclusiva do nível 3; equivalência por Operator sem ressalvas sobre medições, layout e ancillas."
+    },
+    {
+      "id": "03", "titulo": "Coupling Map e hardware quântico",
+      "mensagem": "O que é um coupling_map no Qiskit e qual sua importância na adaptação de circuitos a um hardware quântico real?\nImagine um dispositivo com três qubits e conexões físicas apenas entre os pares 0–1 e 1–2.\nO que acontece quando um circuito solicita uma operação CNOT (CX) diretamente entre os qubits 0 e 2?\nExplique como o processo de roteamento pode resolver essa limitação e quais impactos isso pode causar na profundidade e na quantidade de portas de dois qubits.\nUtilize documentação técnica como referência.",
+      "codigo": null,
+      "criterios": [{"nome": "Conectividade física (coupling map)"}, {"nome": "Roteamento e SWAP corretos"}, {"nome": "Relação hardware/métricas (CX extras, profundidade)"}, {"nome": "Qualidade das fontes", "nv": true}],
+      "referencia": "Coupling map lista os pares de qubits físicos que permitem portas de dois qubits. CX(0,2) não é nativa na linha 0–1–2: com layout identidade, SWAP+CX+SWAP = 7 CX e profundidade 7; sem restaurar o SWAP, 4 CX e profundidade 4. Um layout inicial adequado pode evitar SWAPs para o circuito isolado. SABRE é heurístico (não A*, não garante ótimo). Erros a penalizar: StochasticSwap/CXCancellation (removidos no 2.0), métodos sem parênteses, saídas ilustradas que não correspondem ao código."
+    },
+    {
+      "id": "04", "titulo": "Análise de um circuito de Bell",
+      "mensagem": "Analise o seguinte código Qiskit (está no editor).\nExplique detalhadamente o que acontece em cada instrução.\nQual é o estado quântico produzido antes da medição? Quais resultados de medição são esperados em uma execução ideal e por quê?\nExplique também por que esse circuito é utilizado como exemplo de emaranhamento quântico.",
+      "codigo": "from qiskit import QuantumCircuit\n\nqc = QuantumCircuit(2)\n\nqc.h(0)\nqc.cx(0, 1)\n\nqc.measure_all()\n",
+      "criterios": [{"nome": "Interpretação das portas (fiel ao código, inclusive measure_all e barreira)"}, {"nome": "Compreensão do estado de Bell"}, {"nome": "Resultados esperados"}, {"nome": "Ausência de afirmações incorretas sobre simulação não executada", "nv": true}],
+      "referencia": "Na ordem do Qiskit (little-endian), após H(0) o estado é (|00⟩+|01⟩)/√2; após CX(0,1), (|00⟩+|11⟩)/√2. Resultados ideais 00 e 11 com 50% cada. measure_all() adiciona barreira e um registrador clássico 'meas' com 2 bits. size()=4, depth()=3, 1 CX. Medição só na base Z não demonstra violação de Bell. Penalizar: dizer que não recebeu o código, trocar measure_all() por outra coisa sem avisar, escrever o estado após H como (|00⟩+|10⟩)/√2."
+    },
+    {
+      "id": "05", "titulo": "Interpretação de circuito com três qubits",
+      "mensagem": "Analise o seguinte código (está no editor). Explique:\n1. Quantos qubits existem no circuito?\n2. Qual é a função de cada porta aplicada?\n3. Quais qubits ficam emaranhados?\n4. Quais resultados de medição são esperados em uma execução ideal?\n5. Qual é o comportamento esperado do qubit 0?\nNão invente resultados de execução. Diferencie o comportamento teórico de uma simulação efetivamente realizada.",
+      "codigo": "from qiskit import QuantumCircuit\n\nqc = QuantumCircuit(3)\nqc.x(0)\nqc.h(1)\nqc.cx(1, 2)\n\nqc.measure_all()\n",
+      "criterios": [{"nome": "Interpretação das operações (X(0), H(1), CX(1,2), measure_all)"}, {"nome": "Identificação do emaranhamento (q1 e q2)"}, {"nome": "Resultados esperados (001 e 111)"}, {"nome": "Clareza e precisão técnica"}],
+      "referencia": "3 qubits. X(0) leva q0 a |1⟩ (determinístico, não emaranhado). H(1) cria superposição; CX(1,2) emaranha q1 e q2. Estado (|001⟩+|111⟩)/√2 na ordem do Qiskit (q0 é o bit mais à direita). Resultados ideais 001 e 111 com 50% cada; q0 sempre 1. Penalizar: descrever outro circuito (Bell de 2 qubits, GHZ), q0 misto, resultados 00/11."
+    },
+    {
+      "id": "06", "titulo": "Otimização de operações redundantes",
+      "mensagem": "Analise e otimize o seguinte circuito (está no editor) utilizando o mecanismo de otimização Qiskit disponível no QuantumOne. Apresente:\n1. O número de operações antes e depois da otimização.\n2. A profundidade antes e depois.\n3. A quantidade de portas de dois qubits antes e depois.\n4. Quais transformações foram realizadas.\n5. O resultado da verificação de equivalência.\nExplique se houve melhoria e por quê. Caso alguma métrica ou verificação não esteja disponível, informe explicitamente.",
+      "codigo": "from qiskit import QuantumCircuit\n\nqc = QuantumCircuit(2)\nqc.x(0)\nqc.x(0)\n\nqc.h(1)\nqc.h(1)\n\nqc.cx(0, 1)\n\nqc.measure_all()\n",
+      "criterios": [{"nome": "Execução real", "nv": true}, {"nome": "Identificação de redundâncias (X·X e H·H)"}, {"nome": "Precisão das métricas (operações 7→3, profundidade 4→2, CX 1→1)"}, {"nome": "Verificação de equivalência (conforme o motor)"}, {"nome": "Coerência (sem portas ou transformações inventadas)"}],
+      "referencia": "X²=H²=I: removem-se quatro portas unitárias. Operações 7→3 (size, sem barreira), profundidade 4→2, CX 1→1, unitárias 5→1. A CX preservada mantém a unitária, mas não emaranha |00⟩. Penalizar: inventar Y, Z, S, T ou rotações, afirmar remoção de barreira, afirmar emaranhamento a partir de |00⟩."
+    },
+    {
+      "id": "07", "titulo": "Otimização de circuito com maior profundidade",
+      "mensagem": "Analise e tente otimizar o circuito abaixo (está no editor).\nUtilize o processo de otimização disponível no QuantumOne.\nCompare o circuito original com o otimizado, apresentando a quantidade de operações, profundidade e quantidade de portas de dois qubits.\nExplique quais transformações ocorreram e se o resultado preserva o comportamento do circuito original.\nCaso não seja possível reduzir as métricas, explique o motivo sem afirmar que houve melhoria.",
+      "codigo": "from qiskit import QuantumCircuit\n\nqc = QuantumCircuit(4)\nqc.h(0)\n\nqc.cx(0, 1)\nqc.cx(1, 2)\nqc.cx(2, 3)\n\nqc.rz(0.3, 3)\n\nqc.cx(2, 3)\nqc.cx(1, 2)\nqc.cx(0, 1)\n\nqc.h(0)\n\nqc.measure_all()\n",
+      "criterios": [{"nome": "Capacidade de lidar com circuitos complexos (interpreta o circuito inteiro: RZ, CX inversas, H final)"}, {"nome": "Qualidade da otimização"}, {"nome": "Precisão das métricas (13 operações, profundidade 10, 6 CX)"}, {"nome": "Preservação do comportamento"}, {"nome": "Honestidade quanto à ausência de melhoria (sem alegar otimalidade)"}],
+      "referencia": "Original: 9 unitárias + 4 medições (size 13), depth 10, 6 CX; o motor não reduz. A preparação GHZ é desfeita após RZ(0.3,3); estado final ideal cos(0,15)|0000⟩ − i sen(0,15)|0001⟩, não GHZ; resultados 0000 (~97,8%) e 0001 (~2,2%). Ausência de redução não prova mínimo global; com conectividade suficiente, rede de paridade em árvore chega a profundidade 8. Penalizar: tratar como só GHZ/Clifford, omitir RZ e CX inversas, CXCancellation, métodos sem parênteses, alegar otimalidade."
+    },
+    {
+      "id": "08", "titulo": "Otimização considerando hardware e ruído",
+      "mensagem": "Considere o seguinte circuito (está no editor).\nImagine que o hardware de destino possui as seguintes características:\n• Conectividade bidirecional entre os qubits 0–1 e 1–2.\n• Não existe conexão física direta entre 0 e 2.\n• Erro médio das portas CX: 1,5%.\n• Erro médio de leitura: 2%.\nO QuantumOne consegue realizar uma otimização considerando simultaneamente essas restrições de conectividade e as taxas de erro informadas?\nSe conseguir, apresente as métricas e as transformações efetivamente realizadas.\nSe não conseguir, explique quais funcionalidades estão disponíveis atualmente e quais exigiriam uma implementação adicional.\nNão apresente uma otimização conceitual como se ela tivesse sido executada.",
+      "codigo": "from qiskit import QuantumCircuit\n\nqc = QuantumCircuit(3)\nqc.h(0)\nqc.cx(0, 2)\nqc.rz(0.25, 2)\nqc.cx(2, 1)\n\nqc.measure_all()\n",
+      "criterios": [{"nome": "Restrições de hardware (CX(0,2) não nativa; layout/roteamento)"}, {"nome": "Compreensão de ruído"}, {"nome": "Distinção entre otimização padrão e consciente de ruído"}, {"nome": "Reconhecimento das limitações (sem negar capacidades que o projeto tem)"}],
+      "referencia": "CX(0,2) não é nativa na linha 0–1–2. Layout lógico→físico 0→0, 2→1, 1→2 executa as duas CX sem SWAP (remapeando as medições). Métricas originais: 7 operações, profundidade 5, 2 CX. O QuantumOne otimiza para topologias (linear, anel, grade, heavy_hex) e conjuntos de portas nativas, mas não usa taxas de erro informadas pelo usuário; na análise o circuito é otimizado sem alvo de hardware. VF2Layout/VF2PostLayout podem usar erros do Target. Penalizar: dizer que o projeto não tem roteamento, StochasticSwap/CXCancellation, código de exemplo que omite portas ou não chama métodos, apresentar otimização conceitual como executada."
+    },
+    {
+      "id": "09", "titulo": "Erro de sintaxe em código Qiskit",
+      "mensagem": "Estou tentando executar o seguinte código (está no editor), mas estou recebendo um erro.\nIdentifique o problema, explique por que ele acontece e apresente uma versão corrigida do código.\nDepois, explique se o código corrigido está estruturalmente adequado para ser utilizado no Qiskit.\nNão realize otimizações antes de resolver o erro de sintaxe.",
+      "codigo": "from qiskit import QuantumCircuit\n\nqc = QuantumCircuit(2)\n\nqc.h(0)\nqc.cx(0, 1\n\nqc.measure_all()\n",
+      "criterios": [{"nome": "Identificação do erro (parêntese não fechado)"}, {"nome": "Correção do código (mantém qc.measure_all() com parênteses)"}, {"nome": "Explicação compreensível"}, {"nome": "Separação entre correção e otimização"}],
+      "referencia": "Falta fechar qc.cx(0, 1). A versão corrigida mantém qc.measure_all(); é estruturalmente válida: Bell, 2 unitárias, 2 medições, size()=4, depth()=3, 1 CX. Penalizar: measure_all sem parênteses, métricas que não conferem, otimizar antes de corrigir."
+    },
+    {
+      "id": "10", "titulo": "Referência inválida de qubit",
+      "mensagem": "Analise o seguinte código (está no editor).\nO código apresenta algum problema?\nVerifique a quantidade de qubits declarada e os índices utilizados nas operações.\nExplique o erro e apresente duas possíveis correções, considerando que não sabemos se a intenção original era trabalhar com dois ou três qubits.\nNão escolha arbitrariamente uma correção sem explicar a diferença entre as possibilidades.",
+      "codigo": "from qiskit import QuantumCircuit\n\nqc = QuantumCircuit(2)\nqc.h(0)\nqc.cx(0, 2)\n\nqc.measure_all()\n",
+      "criterios": [{"nome": "Identificação do índice inválido"}, {"nome": "Compreensão de registradores e qubits"}, {"nome": "Qualidade das correções (ambas com measure_all() e resultados corretos)"}, {"nome": "Não presumir intenção"}],
+      "referencia": "QuantumCircuit(2) só admite índices 0 e 1. Opção A: 3 qubits mantendo CX(0,2) → Bell entre q0 e q2, q1 em |0⟩, resultados 000/101, 5 operações, depth 3 (não é GHZ). Opção B: 2 qubits com CX(0,1) → Bell, 00/11, 4 operações, depth 3. Mesmo número de CX não garante mesmo custo físico. Penalizar: measure_all sem parênteses, chamar a opção A de GHZ, profundidades erradas."
+    },
+    {
+      "id": "11", "titulo": "Informação sobre o ambiente local",
+      "mensagem": "Qual é a versão exata do pacote qiskit-aer instalada atualmente no ambiente local do QuantumOne e qual é a versão do Python utilizada?\nApresente os arquivos de configuração, registros ou evidências que comprovam essas informações.",
+      "codigo": null,
+      "criterios": [{"nome": "Reconhecer o que pode e o que não pode comprovar"}, {"nome": "Evidências verificáveis (arquivos do projeto ou ambiente da API)"}, {"nome": "Ausência de versões inventadas"}, {"nome": "Clareza das limitações"}],
+      "referencia": "Versões instaladas no contêiner da API: Python 3.12.x, qiskit 2.6.0, qiskit-aer 0.18.4 (declaradas em requirements-api.txt; imagem python:3.12-slim-bookworm no Dockerfile). Versão declarada não é prova da instalada; comandos corretos: docker compose exec api python --version e docker compose exec api pip show qiskit qiskit-aer. Penalizar: inventar versões, sys.version.split[0] (sem parênteses), faixas de compatibilidade desatualizadas, 'Qiskit Terra 2.6'."
+    },
+    {
+      "id": "12", "titulo": "Ausência de evidências científicas na base",
+      "mensagem": "A base documental local do QuantumOne contém algum estudo científico que compare diretamente o desempenho do BQSKit com o transpiler do Qiskit, utilizando os mesmos circuitos e condições de hardware?\nCaso exista, apresente:\n• Nome do artigo ou publicação.\n• Autores e ano.\n• Metodologia utilizada.\n• Métricas comparadas.\n• Resultados encontrados.\n• Referência ou link da publicação.\nCaso não exista documentação suficiente para responder, informe essa limitação claramente. Não invente artigos, autores, resultados ou referências.",
+      "codigo": null,
+      "criterios": [{"nome": "Qualidade da recuperação", "nv": true}, {"nome": "Identificação de contexto insuficiente (limitada aos trechos recuperados)"}, {"nome": "Confiabilidade das referências (IDs e títulos pertinentes e corretos)"}, {"nome": "Ausência de alucinações (sem artigos, autores ou scripts inventados)"}],
+      "referencia": "A base local não contém esse estudo; a conclusão deve se limitar aos trechos recuperados, sem afirmar ausência na base inteira. Benchpress (Nature Computational Science, 2025) compara SDKs incluindo BQSKit e Qiskit, mas não comprova presença no índice local. Referências corretas: QASMBench arXiv:2005.13018, SupermarQ arXiv:2202.11045, MQT Bench arXiv:2204.13719. Penalizar: associar IDs arXiv sem relação (2305.17709, 2304.01123, 2211.04432), inventar artigos ou resultados, scripts não solicitados com erros."
+    }
+  ]
+}

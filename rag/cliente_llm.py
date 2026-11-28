@@ -43,14 +43,6 @@ MODELOS_PADRAO = (
     "nvidia/nemotron-3.5-bolt-e4b",
     "nvidia/ising-calibration-1.5-31b",
 )
-# Fila rápida para tarefas auxiliares curtas (planejar buscas e reescrever a consulta): os mais rápidos primeiro.
-# Só geram consultas de busca em JSON; a resposta e as correções continuam na fila principal de 7 modelos.
-MODELOS_RAPIDOS = (
-    "nvidia/nemotron-3.5-lightning-30b-a3b",
-    "nvidia/nemotron-3.5-bolt-e4b",
-    "poolside/laguna-xs-2.1",
-    "nvidia/nemotron-3.5-super-vl-120b-a12b",
-)
 _PAUSADOS = {}
 _LOCK = threading.Lock()
 _EXECUTOR = ThreadPoolExecutor(max_workers=4, thread_name_prefix="qone-llm")
@@ -80,10 +72,6 @@ def _lista(variavel, padrao):
 
 def fila() -> list[str]:
     return _lista("NVIDIA_MODELS", MODELOS_PADRAO)
-
-
-def fila_rapida() -> list[str]:
-    return _lista("NVIDIA_MODELS_RAPIDOS", MODELOS_RAPIDOS)
 
 
 def _pausar(modelo, segundos):

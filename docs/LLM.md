@@ -70,11 +70,10 @@ A integração com o Gemini foi removida em 23/11/2026 (código, dependência `g
 ### Planejamento e reescrita de consulta
 
 O planejamento da busca (`/analise`) e a reescrita de consulta (`RAG_CONSULTA`, em `/query`) usam a **fila
-rápida**: Lightning → Bolt → Laguna → Super (a interface mostra "Planejando a busca: consultando … (1/4)"). Essas
-tarefas só geram um JSON curto com frases de busca, e as medições mostraram que trocar a forma de gerar essas
-frases quase não muda a qualidade da busca; um modelo rápido faz isso em cerca de 1 s. A resposta e as correções
-de código continuam na fila principal de 7 modelos. `NVIDIA_MODELS_RAPIDOS` troca a lista. (Em 28/11/2026 a fila de
-7 modelos chegou a ser usada no planejamento; voltou à fila rápida a pedido do dono, sem perda esperada.)
+principal** de 7 modelos, começando pelo Nemotron Ultra (a interface mostra "Planejando a busca: consultando …
+(1/7)"). Em 28/11/2026 essas tarefas passaram uma vez pela fila rápida (Lightning 30B com 3B ativos); a avaliação
+do agente mostrou consultas genéricas e contexto menos pertinente, e o dono pediu a volta à fila principal. O Ultra
+responde essas tarefas em cerca de 5 a 9 s.
 
 ### Respostas: nível do usuário e fontes
 

@@ -51,6 +51,9 @@ def main():
             if ignoradas:
                 result["warnings"].append(f"{len(ignoradas)} linha(s) de execução/simulação/impressão foram ignoradas: "
                                           "só a construção do circuito foi otimizada.")
+            if entrada.get("fatos"):  # só a análise pede; /qiskit/optimize mantém o contrato
+                from .fatos import fatos_do_codigo
+                result["fatos"] = fatos_do_codigo(codigo, entrada["format"])
         response = json.dumps({"result": result}, default=_json_padrao)
         if len(response.encode()) > limits.max_request_bytes:
             raise CircuitError("OUTPUT_LIMIT_EXCEEDED", "O resultado excede o orçamento de saída.", status=413)

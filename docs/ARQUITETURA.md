@@ -30,7 +30,7 @@ relativo, até 300 arquivos / 3 MB), em qualquer combinação. O `orquestrador.p
    circuito Python (Qiskit), Python comum, notebook (células de código extraídas), documento, dados ou ignorado.
 2. **Diagnóstico** de todos os circuitos (até `QONE_MAX_CIRCUITOS`, padrão 8), vindos do editor, de
    blocos de código da mensagem ou dos arquivos, no worker do Qiskit (sem LLM, ~1 s cada).
-3. **Planejamento** (fila rápida de 4 modelos): a LLM gera consultas para a base e para a internet a partir do pedido
+3. **Planejamento** (fila principal, 1/7): a LLM gera consultas para a base e para a internet a partir do pedido
    e dos erros do diagnóstico. Só roda com sinal de domínio (termos quânticos, código ou arquivos).
 4. **Base local e internet em paralelo aos circuitos.** Nenhuma das duas usa LLM, então rodam enquanto
    a fila corrige os circuitos, sem quebrar a regra de um modelo por vez. Base: busca híbrida com as
@@ -86,7 +86,7 @@ no cliente: o frontend apenas exibe o que a API devolve.
 | `busca_chromadb.py` | busca vetorial + BM25, fusão RRF, reordenação, montagem de seções, verificação de evidência |
 | `resposta_local.py` | resposta extrativa sem LLM (offline), com citações literais |
 | `pipeline.py` | orquestra a consulta; fila de LLMs opcional, fallback local |
-| `cliente_llm.py` | fila NVIDIA sequencial (7 modelos, 45 s cada, um de cada vez, novas rodadas se todos falharem, streaming, raciocínio desligado) e fila rápida (planejamento e reescrita de consulta) |
+| `cliente_llm.py` | fila NVIDIA sequencial (7 modelos, 45 s cada, um de cada vez, novas rodadas se todos falharem, streaming, raciocínio desligado), usada também no planejamento e na reescrita de consulta |
 | `progresso.py` | estado ao vivo da análise (etapa, modelo em uso, texto parcial, histórico), em memória, TTL 15 min |
 | `pesquisa_web.py` | pesquisa na internet sem chave: Stack Exchange, arXiv, documentação oficial (e Wikipedia com `QONE_WEB_CONTATO`) |
 | `contexto.py`, `prompts.py` | montagem do contexto (8.000 caracteres) e instruções de análise, correção e planejamento |
@@ -144,7 +144,7 @@ Nenhuma dependência foi adicionada ao frontend.
 | Variável | Padrão | Efeito |
 |---|---|---|
 | `QONE_LLM` | `auto` | `local` nunca chama LLM |
-| `NVIDIA_API_KEY` / `NVIDIA_MODELS` / `NVIDIA_MODELS_RAPIDOS` | vazio | fila NVIDIA, ordem dos modelos, fila do planejamento e da reescrita |
+| `NVIDIA_API_KEY` / `NVIDIA_MODELS` | vazio | fila NVIDIA e ordem dos modelos (resposta, correções, planejamento e reescrita) |
 | `LLM_TIMEOUT_SECONDS` / `LLM_TEMPO_TOTAL_SECONDS` | `45` / `0` | prazo por modelo, qualquer que seja o prompt; teto de uma rodada da fila (0 = sem teto) |
 | `LLM_INSISTIR_SEGUNDOS` | `1800` | por quanto tempo a fila é percorrida de novo quando todos os modelos falham |
 | `LLM_STREAMING` | `1` | resposta em streaming (texto parcial ao vivo); `0` pede a resposta inteira de uma vez |

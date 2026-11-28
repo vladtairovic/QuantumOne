@@ -338,7 +338,8 @@ def test_perfil_local_orienta_o_nivel_da_resposta(contexto, llm_simulada):
     assert client.post("/analise", json={**corpo, "usuario": {"experiencia": "guru"}}).status_code == 422
     for instrucoes in (INSTRUCOES_ANALISE, INSTRUCOES):
         assert "Leigo ou iniciante" in instrucoes and "Experiente ou avançado" in instrucoes
-        assert "300 a 700" not in instrucoes and "Nunca entregue uma resposta rasa" in instrucoes
+        assert "300 a 700" not in instrucoes and "Nunca entregue uma resposta rasa" not in instrucoes
+        assert "responda a tudo o que foi perguntado" in instrucoes  # sem exemplos ou scripts não pedidos
 
 
 def test_verificacao_na_analise_so_informa(contexto, llm_simulada, monkeypatch):

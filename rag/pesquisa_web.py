@@ -77,7 +77,9 @@ def wikipedia(cliente, consulta):
 
 def arxiv(cliente, consulta):
     termos = " AND ".join(f"all:{t}" for t in palavras_chave(consulta, 3))
-    r = cliente.get("https://export.arxiv.org/api/query", params={"search_query": termos or consulta, "max_results": 3,
+    # Só a categoria de física quântica: palavras genéricas ("benchmark", "comparison") traziam artigos de outras áreas.
+    busca = (termos or f"all:{consulta}") + " AND cat:quant-ph"
+    r = cliente.get("https://export.arxiv.org/api/query", params={"search_query": busca, "max_results": 3,
                                                                   "sortBy": "relevance"})
     r.raise_for_status()
     ns = {"a": "http://www.w3.org/2005/Atom"}
@@ -182,6 +184,16 @@ def documentacao_oficial(consultas, maximo_paginas=2):
     return itens
 
 
+_TERMOS_DO_DOMINIO = re.compile(r"quantum|qu[aâ]ntic|qubit|qiskit|qasm|circuit|transpil|entangl|emaranh|superposi",
+                                re.IGNORECASE)
+_FONTES_GERAIS = {"arxiv", "wikipedia"}  # StackExchange e documentação oficial já são do domínio
+
+
+def _pertinente(item):
+    """Resultado de fonte geral só entra se falar de computação quântica (título ou trecho)."""
+    return item["fonte"] not in _FONTES_GERAIS or bool(_TERMOS_DO_DOMINIO.search(item["titulo"] + " " + item["trecho"]))
+
+
 def _ordenar(itens, consultas):
     termos = [t for c in consultas for t in tokens(c)]
     df = Counter(t for i in itens for t in set(tokens(i["titulo"] + " " + i["trecho"])))
@@ -223,7 +235,7 @@ def pesquisar(consultas, maximo=6, prazo=12.0):
         cliente.close()
     vistos, unicos = set(), []
     for item in _ordenar(itens, consultas):
-        if item["url"] not in vistos and item["trecho"]:
+        if item["url"] not in vistos and item["trecho"] and _pertinente(item):
             vistos.add(item["url"])
             unicos.append(item)
     relatorio["segundos"] = round(time.monotonic() - inicio, 2)

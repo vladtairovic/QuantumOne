@@ -22,7 +22,7 @@ from .texto import termos_unicos
 log = logging.getLogger(__name__)
 
 MAXIMO = 4
-PRAZO_PADRAO = 4.0  # segundos, por modelo e no total (RAG_CONSULTA_TIMEOUT)
+PRAZO_PADRAO = 30.0  # segundos, por modelo e no total (RAG_CONSULTA_TIMEOUT); a fila principal começa no Ultra
 PRAZO_MINIMO, PRAZO_MAXIMO = 0.5, 30.0
 _CONVERSA_LONGA = 200
 _CACHE_TAMANHO = 128
@@ -44,7 +44,7 @@ def limpar_cache():
 
 
 def _prazo():
-    """``RAG_CONSULTA_TIMEOUT`` em segundos: inválido vale 4,0; limitado a [0,5, 30]."""
+    """``RAG_CONSULTA_TIMEOUT`` em segundos: inválido vale 30; limitado a [0,5, 30]."""
     try:
         valor = float(os.getenv("RAG_CONSULTA_TIMEOUT", "").strip() or PRAZO_PADRAO)
     except ValueError:
@@ -114,7 +114,7 @@ def _pelo_llm(pergunta, conversa, transporte):
     try:
         resposta = cliente_llm.conversar(
             [{"role": "system", "content": _PROMPT}, {"role": "user", "content": usuario}],
-            modelos=cliente_llm.fila_rapida(), tarefa="Reescrita da consulta", transporte=transporte,
+            modelos=None, tarefa="Reescrita da consulta", transporte=transporte,  # fila principal (1/7)
             temperatura=0.0, max_tokens=300, prazo_por_modelo=prazo, orcamento_total=prazo)
         lista = _ler_json(resposta["texto"])
         if lista is None:

@@ -86,7 +86,7 @@ padrão no código** (na implantação Docker o reranker vem ligado por decisão
 | Camada | Variável | O que faz | Parâmetros (padrão) | Se falhar |
 |---|---|---|---|---|
 | Reranker | `RAG_RERANKER=1` | Reordena os primeiros candidatos (`RAG_RERANKER_TOPO`, padrão 30, limitado a 5..100; reduzir troca revocação por latência, e o custo cresce linearmente) com um cross-encoder local e mistura a nota neural com a do RRF | `RAG_RERANKER_MODEL` (vazio), `RAG_RERANKER_PESO` (0,7), `RAG_RERANKER_TOPO` (30) | Sem modelo, modelo ausente no disco, erro de inferência ou notas inválidas: mantém a ordem anterior |
-| Consulta | `RAG_CONSULTA=1` | A LLM reescreve a pergunta em variantes; as buscas são fundidas por RRF. Só age se houver LLM configurada | usa a fila rápida de modelos | Falha da LLM: variante local (glossário); erro inesperado: só a pergunta original |
+| Consulta | `RAG_CONSULTA=1` | A LLM reescreve a pergunta em variantes; as buscas são fundidas por RRF. Só age se houver LLM configurada | usa a fila principal de modelos (1/7) | Falha da LLM: variante local (glossário); erro inesperado: só a pergunta original |
 | MMR | `RAG_MMR=1` | Diversifica a cabeça do ranking pela similaridade entre vetores (modos híbrido e vetorial) | `RAG_MMR_CANDIDATOS` (20), `RAG_MMR_LAMBDA` (0,7) | Qualquer erro: mantém a ordem anterior |
 | Orçamento | `RAG_ORCAMENTO=1` | Quando o contexto precisa ser cortado, divide os caracteres entre as fontes proporcionalmente à relevância (em vez de preencher em sequência) | `GROWUP_MAX_CONTEXT_CHARS` | Sem corte necessário, o resultado é idêntico ao sequencial |
 | Verificação | `RAG_VERIFICACAO=1` | Confere cada frase da resposta da LLM contra as fontes; avisa sobre frases sem suporte e descarta a resposta (usando a local) se a fidelidade ficar abaixo do mínimo | `RAG_LIMIAR_SUPORTE` (0,5), `RAG_MIN_FIDELIDADE` (0,6) | Erro na verificação: mantém a resposta da LLM e registra no `trace` |
@@ -101,8 +101,8 @@ Com `RAG_CONSULTA=1` a resposta traz também `variantes_consulta`, e com `RAG_VE
 `verificacao` (`fidelidade` e `frases_sem_suporte`, ou `{"erro": true}`). `/query` também carrega esses dois
 campos, `variantes_consulta` e `verificacao`, que são `null` enquanto as camadas estão desligadas.
 
-A reescrita da consulta tem prazo próprio: `RAG_CONSULTA_TIMEOUT` (segundos, padrão 4, limitado a 0,5-30)
-vale por modelo **e** como teto total da reescrita, na fila rápida; estourado, cai na variante local (glossário) e
+A reescrita da consulta tem prazo próprio: `RAG_CONSULTA_TIMEOUT` (segundos, padrão 30, limitado a 0,5-30)
+vale por modelo **e** como teto total da reescrita, na fila principal; estourado, cai na variante local (glossário) e
 registra o fallback no `trace`. `RAG_CHUNK_TOKENS` aceita só inteiros >= 16; valor inválido volta ao padrão (110) com um aviso.
 
 ### Docker: o que o repositório entrega (reranker, reescrita, orçamento e verificação LIGADOS; MMR desligado)

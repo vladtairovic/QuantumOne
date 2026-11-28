@@ -87,7 +87,6 @@ services:
       # Fila de LLMs (NVIDIA NIM, API compatível com OpenAI). Sem chave, a resposta é extrativa local.
       NVIDIA_API_KEY: ${NVIDIA_API_KEY:-}
       NVIDIA_MODELS: ${NVIDIA_MODELS:-}
-      NVIDIA_MODELS_RAPIDOS: ${NVIDIA_MODELS_RAPIDOS:-}
       LLM_TIMEOUT_SECONDS: ${LLM_TIMEOUT_SECONDS:-45}
       # Se a fila inteira falhar, ela é percorrida de novo (5, 10, 20, 30 s entre rodadas) até alguém responder.
       LLM_INSISTIR_SEGUNDOS: ${LLM_INSISTIR_SEGUNDOS:-1800}
@@ -124,13 +123,13 @@ services:
       RAG_RERANKER_TOPO: ${RAG_RERANKER_TOPO:-30}
       RAG_RERANKER_PESO: ${RAG_RERANKER_PESO:-0.7}
       # Camadas ligadas na implantação (decisões do dono, 28/11/2026), exceto o MMR, que piorou a busca nas
-      # medições (docs/RAG.md, "Camadas combinadas"). A reescrita usa a fila rápida; a verificação descarta em
-      # /query e só informa em /analise.
+      # medições (docs/RAG.md, "Camadas combinadas"). A reescrita e o planejamento usam a fila principal (1/7);
+      # a verificação descarta em /query e só informa em /analise.
       RAG_CONSULTA: ${RAG_CONSULTA:-1}
       RAG_MMR: ${RAG_MMR:-0}
       RAG_ORCAMENTO: ${RAG_ORCAMENTO:-1}
       RAG_VERIFICACAO: ${RAG_VERIFICACAO:-1}
-      RAG_CONSULTA_TIMEOUT: ${RAG_CONSULTA_TIMEOUT:-4}
+      RAG_CONSULTA_TIMEOUT: ${RAG_CONSULTA_TIMEOUT:-30}
       # Threads do torch (o Dockerfile fixa 2); acompanha o limite de CPUs.
       OMP_NUM_THREADS: ${OMP_NUM_THREADS:-4}
       AVALIACOES_PATH: /app/data/avaliacoes.jsonl

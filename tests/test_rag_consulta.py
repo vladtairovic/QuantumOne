@@ -241,10 +241,10 @@ def test_prazo_da_reescrita_vai_como_prazo_por_modelo_e_orcamento(monkeypatch):
         return {"texto": '{"consultas":["a"]}'}
     monkeypatch.setattr(cliente_llm, "conversar", falso)
     consulta.expandir_consulta("pergunta um")
-    assert visto["modelos"] == cliente_llm.fila_rapida()  # fila rápida: só gera consultas de busca
-    assert visto["prazo_por_modelo"] == 4.0 and visto["orcamento_total"] == 4.0
-    for bruto, esperado in [("2.5", 2.5), ("0.01", 0.5), ("500", 30.0), ("lixo", 4.0), ("nan", 4.0), ("inf", 4.0),
-                            ("", 4.0), ("-3", 0.5)]:
+    assert visto["modelos"] is None  # fila principal (1/7), como o planejamento da análise
+    assert visto["prazo_por_modelo"] == 30.0 and visto["orcamento_total"] == 30.0
+    for bruto, esperado in [("2.5", 2.5), ("0.01", 0.5), ("500", 30.0), ("lixo", 30.0), ("nan", 30.0), ("inf", 30.0),
+                            ("", 30.0), ("-3", 0.5)]:
         monkeypatch.setenv("RAG_CONSULTA_TIMEOUT", bruto)
         consulta.limpar_cache()
         consulta.expandir_consulta("pergunta um")

@@ -48,7 +48,7 @@ def test_compose_camadas_padrao_da_implantacao_e_recursos():
     assert env["RAG_MMR"] == "${RAG_MMR:-0}"  # piorou a busca nas medições: desligado
     assert api["mem_limit"] == "${API_MEMORY_LIMIT:-4g}" and api["cpus"] == "${API_CPU_LIMIT:-4}"
     assert env["RAG_RERANKER_TOPO"] == "${RAG_RERANKER_TOPO:-30}" and env["RAG_RERANKER_PESO"] == "${RAG_RERANKER_PESO:-0.7}"
-    assert env["RAG_CONSULTA_TIMEOUT"] == "${RAG_CONSULTA_TIMEOUT:-4}"  # reescrita na fila rápida
+    assert env["RAG_CONSULTA_TIMEOUT"] == "${RAG_CONSULTA_TIMEOUT:-30}"  # reescrita na fila principal (1/7)
     assert "no-new-privileges:true" in api["security_opt"]
     assert env["OMP_NUM_THREADS"] == "${OMP_NUM_THREADS:-4}"
     assert api["cap_drop"] == ["ALL"] and api["pids_limit"] == 128
