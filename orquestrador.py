@@ -253,7 +253,7 @@ async def analisar_circuito(candidato, perfil, rastreador, contexto_erros, diag=
     except Exception as erro:  # um circuito com falha não interrompe os demais
         mensagem = getattr(erro, "message", None) or str(erro) or type(erro).__name__
         item["erro"] = mensagem[:500]
-        log.warning("Circuito %s: %s", origem, mensagem[:200])
+        log.warning("Circuito %r: %r", origem, mensagem[:200])  # %r: nome e mensagem vêm do usuário
     return item
 
 
@@ -487,7 +487,8 @@ def _historico(conversation_id):
         return None, None, [], ""
     try:
         versao, mensagens = conversas.ler(str(conversation_id))
-    except Exception:
+    except Exception as erro:  # sem histórico a análise segue como uma conversa nova
+        log.warning("Histórico indisponível: %s", type(erro).__name__)
         return None, None, [], ""
     recentes = mensagens[-4:]
     texto = "\n".join(f"{m['role']}: {m['content'][:1500]}" for m in recentes)

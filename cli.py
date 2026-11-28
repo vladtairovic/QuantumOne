@@ -1,6 +1,7 @@
 """QuantumOne CLI: interface do terminal para ferramentas locais e para a API do QuantumOne.
 
-Adaptada da CLI independente (beta 0.2.2) para o backend atual:
+Comando `qone` (ferramentas locais em qone_core.py, histórico em qone_store.py; a CLI de comandos avulsos
+é qone_cli.py):
 - conversa pela análise unificada (POST /analise): base local primeiro, pesquisa na internet como
   complemento, fila de LLMs NVIDIA (um modelo de cada vez) e motor Qiskit, com o andamento ao vivo
   (GET /analise/progresso/{id});
@@ -26,13 +27,14 @@ from urllib.request import Request, urlopen
 from uuid import uuid4
 
 from qone_core import (MANIFESTOS, Workspace, conferir_envio, desfazer, diagnosticar_circuito, diagnosticar_texto,
-                       diff, e_circuito, estado_git, executar_testes, git_local, gravar, investigar, proposta,
-                       ultima_edicao, verificar_circuito)
+                       diff, e_circuito, estado_git, executar_testes, git_local, gravar, investigar, para_terminal,
+                       proposta, ultima_edicao, verificar_circuito)
 from qone_store import Registro
 
 VERSAO = "0.3.0"
+AUTORIA = "Copyright © 2026 Vlad Tairovit. Todos os direitos reservados."
 API_URL = os.getenv("QONE_API_URL", "http://localhost:8000")
-# A análise pode percorrer a fila de LLMs inteira (até 30 s por modelo): mesmo teto do backend + folga.
+# A análise pode percorrer a fila de LLMs inteira (até 45 s por modelo): mesmo teto do backend + folga.
 TEMPO_ANALISE = float(os.getenv("QONE_ANALISE_TIMEOUT_SECONDS", "1800")) + 30
 AJUDA = """Projeto: /workspace [pasta], /clonar URL nome, /arquivos, /mapa, /buscar termo, /status
 Contexto: /abrir arquivo, /anexar arquivo, /nova, /history, /retomar ID, /esquecer ID
@@ -156,7 +158,7 @@ class Terminal:
             contagem[origem] += 1
             rotulo = f"[Web {contagem['web']}]" if origem == "web" else f"[Fonte {contagem['local']}]"
             titulo = f.get("title") or f.get("chunk_id", "")
-            print(f"{rotulo} {titulo}\n{f.get('source','')}\n{f.get('content','')}")
+            print(para_terminal(f"{rotulo} {titulo}\n{f.get('source','')}\n{f.get('content','')}"))
 
     def salvar(self,mensagem,resposta):
         self.titulo=self.titulo or mensagem
@@ -191,7 +193,7 @@ class Terminal:
         self.assinatura=assinatura
         self.fontes=resposta.get("sources",[])
         self.salvar(pedido,{"response":resposta["resposta"],"sources":self.fontes})
-        print("QuantumOne >",resposta["resposta"])
+        print("QuantumOne >",para_terminal(resposta["resposta"]))
         self.rodape(resposta)
         if self.args.fontes:
             self.mostrar_fontes()
@@ -214,7 +216,7 @@ class Terminal:
                           f"equivalente={otim.get('equivalente')}")
             print(linha)
         for aviso in resposta.get("warnings", [])[:3]:
-            print("!", aviso)
+            print("!", para_terminal(aviso))
         if self.fontes:
             web = sum(1 for f in self.fontes if f.get("origin") == "web")
             print(f"Fontes: {len(self.fontes) - web} da base local, {web} da internet (/fontes para ver)")
@@ -244,7 +246,7 @@ class Terminal:
         self.sid,self.cid,self.assinatura,self.titulo=r["id"],r["conversa"],r["assinatura"],r["titulo"]
         ultima=json.loads(r["ultima"])
         self.fontes=ultima.get("sources",[])
-        print("Conversa retomada:",self.titulo,"\nQuantumOne >",ultima.get("response",""))
+        print("Conversa retomada:",para_terminal(self.titulo),"\nQuantumOne >",para_terminal(ultima.get("response","")))
 
     def planejar(self,pedido):
         self.alteracoes={}
@@ -283,7 +285,7 @@ class Terminal:
         if not self.alteracoes:
             print("Nenhuma alteração pendente.")
             return
-        print("Plano:",self.plano,"\nArquivos:",", ".join(self.alteracoes))
+        print("Plano:",para_terminal(self.plano),"\nArquivos:",para_terminal(", ".join(self.alteracoes)))
         print(diff(self.alteracoes))
         print("Use /aplicar para autorizar esta proposta ou /cancelar.")
 
@@ -608,7 +610,7 @@ def mostrar_abertura():
         "".join(linhas).encode(terminal.encoding or "utf-8")
     except UnicodeEncodeError:
         linhas = ("q0 --[H]--*--", "          |", "q1 -------+--")
-    for linha, legenda in zip(linhas, ("QuantumOne", f"CLI · {VERSAO}", "")):
+    for linha, legenda in zip(linhas, ("QuantumOne", f"CLI · {VERSAO}", "© 2026 Vlad Tairovit")):
         print(f"  {roxo}{linha:13}{fim}   {legenda}".rstrip(), file=terminal)
 
 
@@ -616,7 +618,8 @@ def main():
     for fluxo in (sys.stdout, sys.stderr):
         if hasattr(fluxo, "reconfigure"):
             fluxo.reconfigure(errors="replace")  # console Windows sem UTF-8 não derruba a CLI
-    p=argparse.ArgumentParser(description="QuantumOne · assistente para projetos Qiskit")
+    p=argparse.ArgumentParser(description="QuantumOne · assistente para projetos Qiskit",
+                              formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("arquivo",nargs="?",type=Path)
     p.add_argument("pergunta",nargs="?")
     p.add_argument("--repo",type=Path)
@@ -626,7 +629,7 @@ def main():
     p.add_argument("--roteiro",type=Path,help="Um comando por linha; use --permitir para efeitos locais.")
     p.add_argument("--permitir",action="append",default=[],choices=["testes","editar","workspace","historico","commit","clonar"])
     p.add_argument("--timeout-testes",type=int,default=120)
-    p.add_argument("--version",action="version",version=f"QuantumOne CLI {VERSAO}")
+    p.add_argument("--version",action="version",version=f"QuantumOne CLI {VERSAO}\n{AUTORIA}")
     args=p.parse_args()
     args.interativo=not args.roteiro and (args.chat or not (args.arquivo or args.pergunta))
     if args.timeout_testes<1:

@@ -4,6 +4,8 @@ from fastapi.responses import JSONResponse
 from .config import get_limits
 from .errors import CircuitError
 
+ROTAS_QISKIT = ("/qiskit/optimize", "/qiskit/diagnose")
+
 
 def error_response(request_id, failure, fields=None):
     # Flat fields remain compatible with existing frontend clients.
@@ -18,7 +20,7 @@ class CircuitBodyLimit:
         self.app = app
 
     async def __call__(self, scope, receive, send):
-        if scope["type"] != "http" or scope.get("path") not in ("/qiskit/optimize", "/qiskit/diagnose") or scope.get("method") != "POST":
+        if scope["type"] != "http" or scope.get("path") not in ROTAS_QISKIT or scope.get("method") != "POST":
             return await self.app(scope, receive, send)
         limit = get_limits().max_request_bytes
         chunks, size = [], 0

@@ -140,7 +140,7 @@ def gerar_candidatos(original, perfil, nivel, hardware, passes):
                     extra._layout = c.layout
                     if mapa is None or _respeita_mapa(extra, mapa):
                         candidatos.append((nome + "+laco_extra", extra, t + perf_counter() - inicio))
-                except Exception:
+                except Exception:  # candidato opcional: se falhar, os demais continuam valendo
                     pass
                 break
     if config["clifford"] and mapa is None and not base and eh_clifford(original) and \
@@ -148,7 +148,7 @@ def gerar_candidatos(original, perfil, nivel, hardware, passes):
         inicio = perf_counter()
         try:
             candidatos.append(("ressintese_clifford", _ressintese_clifford(original), perf_counter() - inicio))
-        except Exception:
+        except Exception:  # candidato opcional: se falhar, os demais continuam valendo
             pass
     return candidatos, mapa, base
 

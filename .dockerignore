@@ -45,3 +45,11 @@ frontend/.next/
 # Contexto do frontend (instalado localmente) não entra na imagem da API.
 frontend/node_modules
 frontend/.next
+
+# Ferramentas locais de desenvolvimento (não fazem parte do projeto).
+.claude
+.codex
+.vscode
+graphify-out
+CLAUDE.md
+**/CLAUDE.md

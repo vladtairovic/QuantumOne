@@ -16,6 +16,20 @@ from .errors import CircuitError
 from .migracao import REGRAS
 
 ORDEM_CONFIANCA = {"alta": 2, "media": 1, "baixa": 0}
+_LINHA_QASM = re.compile(r"^[^\S\n]*(OPENQASM|include|qreg|creg|qubit\s*\[|bit\s*\[)", re.MULTILINE)
+
+
+def _inicio_do_qasm(texto):
+    """Onde o programa OpenQASM começa, incluídas as linhas em branco logo antes dele (ou None).
+
+    Dá a mesma posição que re.search(r"^\\s*(OPENQASM|...)", texto, re.MULTILINE).start(), sem deixar \\s*
+    atravessar as linhas em branco a partir de cada início de linha, o que tinha custo quadrático.
+    """
+    linha = _LINHA_QASM.search(texto)
+    if linha is None:
+        return None
+    anterior = texto[:linha.start()].rstrip()
+    return texto.index("\n", len(anterior)) + 1 if anterior else 0
 
 PADROES_TRACEBACK = [
     (r"No module named '(qiskit_aer|qiskit\.providers\.aer)'", "MISSING_PACKAGE",
@@ -57,8 +71,8 @@ def _segmentos(texto, interpretacao):
     tipo = interpretacao["tipo_entrada"]
     if tipo in ("qasm2", "qasm3", "qasm_sem_cabecalho") or "qasm2" in interpretacao["componentes"] \
             or "qasm3" in interpretacao["componentes"]:
-        inicio = re.search(r"^\s*(OPENQASM|include|qreg|creg|qubit\s*\[|bit\s*\[)", texto, re.MULTILINE)
-        return (texto[inicio.start():] if inicio else texto), "qasm"
+        inicio = _inicio_do_qasm(texto)
+        return (texto[inicio:] if inicio is not None else texto), "qasm"
     if "python" in interpretacao["componentes"]:
         linhas, anterior_frame = [], False
         for l in texto.split("\n"):

@@ -1,23 +1,29 @@
-"""API inicial. Executar: python -m uvicorn main:app"""
+"""API do QuantumOne. Executar: python -m uvicorn main:app"""
 import asyncio
-import json
+import logging
 import os
 import time
-import logging
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 from datetime import datetime, timezone
 from pathlib import Path
-from uuid import uuid4
+from uuid import UUID, uuid4
+
 from fastapi import FastAPI, File, Request, UploadFile
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from starlette.exceptions import HTTPException
 from pydantic import ValidationError
-from quantum.errors import CircuitError
-from quantum.http import CircuitBodyLimit, error_response
+from starlette.exceptions import HTTPException
+
 from contratos import (Consulta, Busca, ResultadoConsulta, ResultadoBusca, Documento,
     RespostaConsulta, RespostaBusca, RespostaDocumento, ListaDocumentos, Saude,
     Avaliacao, RespostaAvaliacao, Erro)
+from contratos_analise import EntradaAnalise, EntradaProposta, ProgressoAnalise, RespostaAnalise, RespostaProposta
+from quantum.api import router as quantum_router
+from quantum.errors import CircuitError
+from quantum.http import ROTAS_QISKIT, CircuitBodyLimit, error_response
+from rag import conversas
+from rag import progresso as progresso_analise
+from seguranca_http import ProtecaoHTTP
 from servicos import ServicosIntegrados, FalhaServico, LLMNaoConfigurada, DocumentoInvalido
 
 servicos = ServicosIntegrados()
@@ -36,7 +42,6 @@ async def lifespan(app):
     finally:
         if tarefa:
             tarefa.cancel()
-            from contextlib import suppress
             with suppress(asyncio.CancelledError):
                 await tarefa
 
@@ -62,7 +67,7 @@ async def identificar_chamada(request: Request, call_next):
     esperado = 'multipart/form-data' if request.url.path == '/documents' else 'application/json'
     recebido = request.headers.get('content-type', '').split(';')[0].strip().lower()
     if request.method == 'POST' and recebido != esperado:
-        if request.url.path in ('/qiskit/optimize', '/qiskit/diagnose'):
+        if request.url.path in ROTAS_QISKIT:
             resposta = error_response(request.state.request_id,
                 CircuitError('CONTENT_TYPE', f'Use Content-Type: {esperado}.', {'stage': 'transport'}, 415))
         else:
@@ -78,7 +83,7 @@ async def identificar_chamada(request: Request, call_next):
 @app.exception_handler(RequestValidationError)
 async def entrada_invalida(request, exc):
     fields = ['.'.join(map(str,e['loc'])) for e in exc.errors()]
-    if request.url.path in ('/qiskit/optimize', '/qiskit/diagnose'):
+    if request.url.path in ROTAS_QISKIT:
         malformed = any(e['type'] == 'json_invalid' for e in exc.errors())
         failure = CircuitError('INVALID_JSON' if malformed else 'INVALID_REQUEST',
             'JSON malformado.' if malformed else 'Confira os campos e tipos da requisição.',
@@ -99,7 +104,7 @@ async def erro_http(request, exc):
     mensagens = {400:'Requisição ou formulário inválido.',404:'Rota não encontrada.',405:'Método não permitido.',
                  413:'Arquivo maior que 256 KiB.',415:'Use arquivo .txt, .md, .py ou .qasm em UTF-8.',
                  422:'Arquivo vazio, binário ou fora da codificação UTF-8.'}
-    if request.url.path in ('/qiskit/optimize', '/qiskit/diagnose'):
+    if request.url.path in ROTAS_QISKIT:
         return error_response(request.state.request_id,
             CircuitError('INVALID_REQUEST', 'Requisição inválida.', {'stage': 'request'}, exc.status_code))
     return erro(request,exc.status_code,'HTTP_ERROR',exc.detail if request.url.path.startswith('/conversations') and isinstance(exc.detail, str)
@@ -194,22 +199,18 @@ async def avaliar(entrada: Avaliacao):
         id=uuid4(), created_at=datetime.now(timezone.utc).isoformat(), mean=media,
         approved=media >= 4 and not critica,
         result='revisao_obrigatoria' if critica else ('aprovado' if media >= 4 else 'reprovado'))
-    # Registro simples exigido pela avaliação: uma linha JSON por avaliação, sem banco adicional.
+    # Uma linha JSON por avaliação, sem banco adicional.
     ARQUIVO_AVALIACOES.parent.mkdir(parents=True, exist_ok=True)
     with ARQUIVO_AVALIACOES.open('a',encoding='utf-8') as arquivo:
         arquivo.write(resultado.model_dump_json()+'\n')
     return resultado
 
-from quantum.api import router as quantum_router
 app.include_router(quantum_router)
 app.add_middleware(CircuitBodyLimit)
+app.add_middleware(ProtecaoHTTP)  # adicionado por último: é o primeiro a ver cada requisição
 
 
-# Sessões usadas pelo chat web e pelo futuro cliente CLI.
-from uuid import UUID
-from rag import conversas
-
-
+# Sessões de conversa usadas pelo chat web e pela CLI.
 class MensagemConversa(Consulta):
     message_id: UUID
 
@@ -257,9 +258,6 @@ async def enviar_mensagem(
 
 
 # Análise unificada: texto, código, arquivos e pastas em uma única chamada.
-from contratos_analise import EntradaAnalise, EntradaProposta, ProgressoAnalise, RespostaAnalise, RespostaProposta
-from rag import progresso as progresso_analise
-
 TEMPO_ANALISE = float(os.getenv('QONE_ANALISE_TIMEOUT_SECONDS', '1800'))
 MARGEM_NOVA_TENTATIVA = 120  # segundos mínimos restantes para refazer a análise depois de uma falha
 

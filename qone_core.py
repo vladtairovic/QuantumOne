@@ -1,7 +1,7 @@
-"""Ferramentas locais da CLI do QuantumOne. Nenhuma operação depende de input() ou print().
+"""Ferramentas locais da CLI interativa (cli.py). Nenhuma operação depende de input() ou print().
 
-Adaptada ao backend atual: propostas por POST /assistente/proposta (fila de LLMs NVIDIA),
-otimização e diagnóstico pelo motor Qiskit (POST /qiskit/optimize e /qiskit/diagnose).
+Propostas por POST /assistente/proposta (fila de LLMs NVIDIA); otimização e diagnóstico pelo motor
+Qiskit (POST /qiskit/optimize e /qiskit/diagnose).
 """
 import ast
 import codecs
@@ -23,6 +23,17 @@ IGNORAR = {".git", ".venv", "venv", "__pycache__", "node_modules", ".next", "dis
            "build", ".pytest_cache", ".mypy_cache", ".tox", ".quantumone"}
 EXTENSOES = {".py", ".qasm"}
 MANIFESTOS = {"pyproject.toml", "package.json", "requirements.txt", "compose.yaml", "pytest.ini"}
+_CONTROLES_DE_TERMINAL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f-\x9f‪-‮⁦-⁩]")
+
+
+def para_terminal(texto):
+    """Deixa visíveis os caracteres de controle de um texto externo (arquivo, resposta da API) antes de exibi-lo.
+
+    Sequências ANSI/OSC, retorno de carro e controles bidirecionais poderiam esconder linhas de um diff ou
+    mudar o que aparece na tela antes de /aplicar; viram escapes legíveis como \\x1b ou \\u202e.
+    """
+    return _CONTROLES_DE_TERMINAL.sub(
+        lambda m: f"\\x{ord(m[0]):02x}" if ord(m[0]) < 0x100 else f"\\u{ord(m[0]):04x}", str(texto))
 
 
 class Workspace:
@@ -124,7 +135,7 @@ def diff(alteracoes):
         linhas.extend(l.rstrip("\r\n") for l in trecho)
         if not trecho:
             linhas.append(f"{nome}: mudança de arquivo vazio ou codificação")
-    return "\n".join(linhas)
+    return para_terminal("\n".join(linhas))
 
 
 def _sem_repeticao_das_seguintes(novas, seguintes):

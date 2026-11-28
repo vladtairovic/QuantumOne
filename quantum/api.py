@@ -229,27 +229,14 @@ async def diagnosticar(entrada: EntradaDiagnostico, request: Request):
              responses={status: {"model": ErroCircuito} for status in (400, 413, 415, 422, 429, 499, 500, 502, 503, 504)})
 async def otimizar(entrada: Circuito, request: Request):
     """Analisa QASM2 ou Python restrito e transpila sem depender de LLM."""
-    global _active
     limits = get_limits()
     source = entrada.qasm if entrada.qasm is not None else entrada.code
     validate_source(source, limits)
-    with _lock:
-        if _active >= limits.max_concurrent_optimizations:
-            raise CircuitError("OPTIMIZER_BUSY", "O otimizador está ocupado. Tente novamente em instantes.", status=429)
-        _active += 1
-    try:
-        payload = {"code": source, "format": "qasm" if entrada.qasm is not None else entrada.format,
-                   "optimization_level": entrada.optimization_level, "perfil": entrada.perfil,
-                   "prioridade": entrada.prioridade,
-                   "hardware": entrada.hardware.model_dump() if entrada.hardware else None,
-                   "extrair_construcao": entrada.extrair_construcao}
-        try:
-            return await asyncio.wait_for(execute_connected(payload, request), limits.optimization_timeout_seconds)
-        except asyncio.TimeoutError as exc:
-            raise CircuitError("OPTIMIZATION_TIMEOUT", "A análise excedeu o tempo configurado.",
-                               {"limit_seconds": limits.optimization_timeout_seconds}, 504) from exc
-    finally:
-        with _lock:
-            _active -= 1
+    payload = {"code": source, "format": "qasm" if entrada.qasm is not None else entrada.format,
+               "optimization_level": entrada.optimization_level, "perfil": entrada.perfil,
+               "prioridade": entrada.prioridade,
+               "hardware": entrada.hardware.model_dump() if entrada.hardware else None,
+               "extrair_construcao": entrada.extrair_construcao}
+    return await _executar_limitado(payload, request, limits)
 
 Circuito.model_rebuild()

@@ -9,14 +9,40 @@ import re
 
 from .texto import sem_acentos
 
-_QASM2 = re.compile(r"^\s*OPENQASM\s+2(\.0)?\s*;", re.MULTILINE)
-_QASM3 = re.compile(r"^\s*OPENQASM\s+3(\.\d+)?\s*;", re.MULTILINE)
-_QASM_CORPO = re.compile(r"^\s*(qreg|creg|qubit\s*\[|bit\s*\[|include\s+\"|gate\s+\w+|measure\s+\w|"
-                         r"(h|x|y|z|cx|ccx|rz|rx|ry|u3?|t|s|swap|cz)\s+[\w\[\],\s]+;)", re.MULTILINE)
-_PY = re.compile(r"^\s*(from\s+[\w.]+\s+import\b|import\s+\w|def\s+\w+\(|class\s+\w+|\w+\s*=\s*\w+\(|"
+# Os padrões ancorados em início de linha usam [^\S\n]* (espaço que não é quebra de linha) em vez de \s*:
+# o resultado de search() é o mesmo, mas \s* atravessaria as linhas em branco a partir de cada início de
+# linha, com custo quadrático (30 mil quebras de linha levavam dezenas de segundos).
+_QASM2 = re.compile(r"^[^\S\n]*OPENQASM\s+2(\.0)?\s*;", re.MULTILINE)
+_QASM3 = re.compile(r"^[^\S\n]*OPENQASM\s+3(\.\d+)?\s*;", re.MULTILINE)
+_QASM_DECLARACAO = re.compile(r"^[^\S\n]*(qreg|creg|qubit\s*\[|bit\s*\[|include\s+\"|gate\s+\w+|measure\s+\w)",
+                              re.MULTILINE)
+_QASM_PORTA = re.compile(r"^[^\S\n]*(?:h|x|y|z|cx|ccx|rz|rx|ry|u3?|t|s|swap|cz)(?=\s)", re.MULTILINE)
+_OPERANDOS_QASM = re.compile(r"[\w\[\],\s]*")
+_PY = re.compile(r"^[^\S\n]*(from\s+[\w.]+\s+import\b|import\s+\w|def\s+\w+\(|class\s+\w+|\w+\s*=\s*\w+\(|"
                  r"\w+\.(h|x|cx|measure|measure_all|append|compose|draw)\()", re.MULTILINE)
-_TRACEBACK = re.compile(r"Traceback \(most recent call last\):|^\s*File \".+\", line \d+|"
+_TRACEBACK = re.compile(r"Traceback \(most recent call last\):|^[^\S\n]*File \".+\", line \d+|"
                         r"^[\w.]*(Error|Exception)(: .*)?$", re.MULTILINE)
+_QUBIT_QASM3 = re.compile(r"^[^\S\n]*(qubit|bit)\s*\[", re.MULTILINE)
+_REGISTRADOR_QASM2 = re.compile(r"^[^\S\n]*(qreg|creg)\b", re.MULTILINE)
+
+
+def _tem_corpo_qasm(texto: str) -> bool:
+    """Declarações ou portas típicas de OpenQASM, com ou sem cabeçalho.
+
+    Uma porta conta quando o nome é seguido de operandos terminados em ';', e os operandos podem continuar
+    nas linhas seguintes. O fim de cada trecho de operandos é calculado uma única vez, o que mantém o tempo
+    linear mesmo com milhares de linhas que começam com o nome de uma porta e nunca chegam a um ';'.
+    """
+    if _QASM_DECLARACAO.search(texto):
+        return True
+    fim = -1
+    for porta in _QASM_PORTA.finditer(texto):
+        inicio = porta.end()
+        if inicio >= fim:
+            fim = _OPERANDOS_QASM.match(texto, inicio).end()
+        if fim - inicio >= 2 and texto.startswith(";", fim):
+            return True
+    return False
 
 BIBLIOTECAS = {
     "qiskit": r"\bqiskit\b|QuantumCircuit|transpile\(|qiskit_aer|AerSimulator|SamplerV2|EstimatorV2|PassManager",
@@ -51,7 +77,7 @@ def detectar_tipo(texto: str) -> dict:
     sinais = {
         "qasm3": bool(_QASM3.search(texto)),
         "qasm2": bool(_QASM2.search(texto)),
-        "qasm_sem_cabecalho": bool(_QASM_CORPO.search(texto)) and not (_QASM2.search(texto) or _QASM3.search(texto)),
+        "qasm_sem_cabecalho": _tem_corpo_qasm(texto) and not (_QASM2.search(texto) or _QASM3.search(texto)),
         "python": bool(_PY.search(texto)),
         "traceback": bool(_TRACEBACK.search(texto)),
     }
@@ -73,8 +99,8 @@ def detectar_tipo(texto: str) -> dict:
                          "A versão foi inferida pelas declarações (qreg/creg indicam 2.0; qubit[n] indica 3.0).")
     if sinais["qasm2"] and sinais["qasm3"]:
         hipoteses.append("O texto declara OpenQASM 2 e 3 ao mesmo tempo; cada bloco será tratado separadamente.")
-    versao_qasm = "3" if sinais["qasm3"] or re.search(r"^\s*(qubit|bit)\s*\[", texto, re.MULTILINE) else (
-        "2" if sinais["qasm2"] or re.search(r"^\s*(qreg|creg)\b", texto, re.MULTILINE) else None)
+    versao_qasm = "3" if sinais["qasm3"] or _QUBIT_QASM3.search(texto) else (
+        "2" if sinais["qasm2"] or _REGISTRADOR_QASM2.search(texto) else None)
     return {"tipo": tipo, "componentes": partes or ["linguagem_natural"],
             "versao_openqasm": versao_qasm, "proporcao_codigo": round(proporcao_codigo, 2),
             "hipoteses": hipoteses}
