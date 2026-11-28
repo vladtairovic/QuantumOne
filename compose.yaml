@@ -9,6 +9,8 @@ services:
         API_TIMEOUT_SECONDS: ${API_TIMEOUT_SECONDS:-60}
         ANALISE_TIMEOUT_SECONDS: ${QONE_ANALISE_TIMEOUT_SECONDS:-1800}
     restart: unless-stopped
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
     ports:
       - "127.0.0.1:${FRONTEND_PORT:-3000}:3000"
     depends_on:
@@ -23,6 +25,10 @@ services:
   cache:
     image: redis:7.4-alpine
     restart: unless-stopped
+    # Já inicia como o usuário redis: sem persistência em disco, não precisa de root para trocar de usuário.
+    user: redis
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
     command: ["redis-server", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru", "--save", "", "--appendonly", "no"]
     networks: [banco]
     healthcheck:
@@ -33,6 +39,8 @@ services:
   chroma:
     image: chromadb/chroma:1.5.9
     restart: unless-stopped
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
     volumes:
       - chroma_data:/data
     networks:
@@ -92,6 +100,8 @@ services:
       # Pesquisa na internet (APIs públicas sem chave) como complemento da base local.
       QONE_PESQUISA_WEB: ${QONE_PESQUISA_WEB:-1}
       QONE_WEB_CONTATO: ${QONE_WEB_CONTATO:-}
+      # Outros hosts aceitos no cabeçalho Origin além de localhost (ver seguranca_http.py).
+      QONE_ORIGENS_PERMITIDAS: ${QONE_ORIGENS_PERMITIDAS:-}
       QONE_ANALISE_TIMEOUT_SECONDS: ${QONE_ANALISE_TIMEOUT_SECONDS:-1800}
       QONE_MAX_CIRCUITOS: ${QONE_MAX_CIRCUITOS:-8}
       GROWUP_MAX_CONTEXT_CHARS: ${GROWUP_MAX_CONTEXT_CHARS:-8000}

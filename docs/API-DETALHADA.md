@@ -51,6 +51,17 @@ Rotas gerais normalmente respondem com:
 
 `fields` aponta campos rejeitados quando a entrada não atende ao contrato. Erros do otimizador têm um envelope adicional descrito adiante. Para integrações, use o status HTTP e o código estável; não tente interpretar frases de mensagem como códigos.
 
+### Proteções aplicadas a todas as rotas
+
+Antes de chegar à rota, cada requisição passa por `seguranca_http.py` (detalhes em [SEGURANCA.md](SEGURANCA.md)):
+
+| Status e código | Quando | O que fazer |
+|---|---|---|
+| 403 `FORBIDDEN_ORIGIN` | Método que altera dados (POST) com `Origin` fora de `localhost`, `127.0.0.1` e `::1`, ou com `Sec-Fetch-Site: cross-site` | Chamar pela própria interface, pela CLI ou por scripts (sem `Origin`), ou listar o host em `QONE_ORIGENS_PERMITIDAS`. |
+| 413 `REQUEST_TOO_LARGE` | Corpo bruto acima de 32 MiB em `/analise` ou de 2 MiB nas demais rotas gerais | Reduzir a requisição; os contratos já limitam o conteúdo bem abaixo disso. |
+
+Em `/documents`, um corpo acima de 1 MiB recebe a mesma resposta de um arquivo acima de 256 KiB (413 `HTTP_ERROR`). Todas as respostas levam `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` e `Referrer-Policy: no-referrer`.
+
 ### Limites de tempo
 
 `API_TIMEOUT_SECONDS` define o timeout aplicado pelas rotas gerais que usam a função `chamar`. O endpoint de otimização tem seu próprio `OPTIMIZATION_TIMEOUT_SECONDS`, que também inclui criar/iniciar o worker. Um prazo do browser ou proxy é outro limite: cada camada precisa dar tempo para a camada abaixo responder.

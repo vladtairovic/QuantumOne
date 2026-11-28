@@ -18,7 +18,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v4
+      # Ações fixadas pelo commit (a tag pode ser movida); a versão correspondente fica no comentário.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
       - name: Conferir Compose
         run: docker compose config --quiet
       - name: Construir imagem de testes
@@ -37,7 +40,7 @@ jobs:
           docker compose -p growup-validacao ps -a > artifacts/containers.txt 2>&1 || true
       - name: Publicar evidências da execução
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: validacao-containers
           path: artifacts/
