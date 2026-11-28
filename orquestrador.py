@@ -462,7 +462,8 @@ def _perfil_do_usuario(usuario):
     return ("<perfil_do_usuario>\n" + "\n".join(linhas) + "\n</perfil_do_usuario>") if linhas else ""
 
 
-_APIS_REMOVIDAS = re.compile(r"\b(StochasticSwap|CXCancellation|Unroller|BasicAer|c_if)\b")
+_APIS_REMOVIDAS = re.compile(r"\b(StochasticSwap|CXCancellation|Unroller|BasicAer|NoiseAdaptiveLayout|"
+                             r"CrosstalkAdaptiveSchedule|c_if)\b")
 # Fica no fim do prompt, onde o modelo mais obedece: os erros que a avaliação do agente encontrou.
 LEMBRETE_FINAL = ("Responda ao pedido seguindo as instruções. Antes de terminar, confira: (1) se houver código enviado, "
                   "o circuito descrito é exatamente ele; (2) todo método em código tem parênteses (qc.measure_all(), "
@@ -491,7 +492,8 @@ def _ambiente():
         fixadas = [l.strip() for l in requisitos.read_text(encoding="utf-8").splitlines() if l.startswith(("qiskit==", "qiskit-aer=="))]
         if fixadas:
             linhas.append("Declaradas em requirements-api.txt: " + ", ".join(fixadas) + ".")
-    linhas.append("Para conferir no contêiner: docker compose exec api python --version e "
+    linhas.append("A versão declarada não prova a instalada, e as versões acima são as do processo da API (um venv "
+                  "local pode ter outras). Para conferir no contêiner: docker compose exec api python --version e "
                   "docker compose exec api pip show qiskit qiskit-aer.")
     return "<ambiente_quantumone>\n" + "\n".join(linhas) + "\n</ambiente_quantumone>"
 

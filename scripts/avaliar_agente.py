@@ -32,7 +32,8 @@ def resumo(caso, dados, segundos):
     circuitos = [{"origem": c.get("origem"), "valido_original": c.get("valido_original"),
                   "correcao": (c.get("correcao") or {}).get("metodo"),
                   "otimizacao": {k: (c.get("otimizacao") or {}).get(k) for k in ("original", "proposta", "equivalente",
-                                                                                 "estrategia_aplicada", "verificacao")}}
+                                                                                 "estrategia_aplicada", "verificacao",
+                                                                                 "tipos_operacoes", "fatos")}}
                  for c in dados.get("circuitos", [])]
     return {"id": caso["id"], "titulo": caso["titulo"], "segundos": segundos, "resposta": dados.get("resposta", ""),
             "answer_mode": dados.get("answer_mode"), "modelo": (dados.get("llm") or {}).get("modelo"),
