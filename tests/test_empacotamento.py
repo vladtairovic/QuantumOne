@@ -31,6 +31,13 @@ def test_codigo_publicado_nao_abre_banco_local():
         assert "C:/Users/" not in source and "C:\\Users\\" not in source
 
 
+def test_imagem_da_api_reserva_tls_estatico_para_torch_e_qiskit():
+    # Sem a reserva, importar o Qiskit depois do torch no processo da API falha (static TLS block).
+    dockerfile = (ROOT / "Dockerfile").read_text(encoding="utf-8")
+    runtime = dockerfile.split("FROM core AS runtime", 1)[1]
+    assert "GLIBC_TUNABLES=glibc.rtld.optional_static_tls=" in runtime
+
+
 def test_compose_camadas_padrao_da_implantacao_e_recursos():
     api = yaml.safe_load((ROOT / "compose.yaml").read_text(encoding="utf-8"))["services"]["api"]
     env = api["environment"]

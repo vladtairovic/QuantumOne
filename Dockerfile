@@ -28,10 +28,14 @@ COPY --chown=growup:growup rag ./rag
 COPY --chown=growup:growup quantum ./quantum
 COPY --chown=growup:growup documentos ./documentos
 COPY --chown=growup:growup exemplos ./exemplos
+# GLIBC_TUNABLES: torch, scikit-learn e o Qiskit carregam bibliotecas com TLS estático no mesmo processo da API;
+# sem essa reserva, importar o Qiskit depois do modelo de embeddings falha com "cannot allocate memory in
+# static TLS block" (circuitos escritos dentro da mensagem da análise).
 ENV HF_HOME=/home/growup/.cache/huggingface \
     TOKENIZERS_PARALLELISM=false \
     OMP_NUM_THREADS=2 \
-    HF_HUB_DISABLE_TELEMETRY=1
+    HF_HUB_DISABLE_TELEMETRY=1 \
+    GLIBC_TUNABLES=glibc.rtld.optional_static_tls=16384
 USER growup
 EXPOSE 8000
 CMD ["python", "-m", "uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1", "--limit-concurrency", "64"]
