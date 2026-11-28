@@ -1,5 +1,5 @@
 # Testes de contrato e integração com dependências substituídas; sem modelo pesado.
 -r requirements-api.txt
-pytest==8.3.5
+pytest==9.2.0
 openapi-spec-validator==0.7.2
 PyYAML==6.0.3
