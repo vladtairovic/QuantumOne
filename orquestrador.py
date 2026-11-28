@@ -462,6 +462,13 @@ def _perfil_do_usuario(usuario):
     return ("<perfil_do_usuario>\n" + "\n".join(linhas) + "\n</perfil_do_usuario>") if linhas else ""
 
 
+_APIS_REMOVIDAS = re.compile(r"\b(StochasticSwap|CXCancellation|Unroller|BasicAer|c_if)\b")
+# Fica no fim do prompt, onde o modelo mais obedece: os erros que a avaliação do agente encontrou.
+LEMBRETE_FINAL = ("Responda ao pedido seguindo as instruções. Antes de terminar, confira: (1) se houver código enviado, "
+                  "o circuito descrito é exatamente ele; (2) todo método em código tem parênteses (qc.measure_all(), "
+                  "qc.size(), qc.depth(), qc.count_ops()); (3) as métricas e os resultados batem com os do Qiskit e com "
+                  "os exemplos mostrados; (4) nenhuma API removida do Qiskit 2.x aparece como atual; (5) nenhuma porta, "
+                  "referência ou resultado foi inventado.")
 _PERGUNTA_DE_VERSAO = re.compile(r"vers[aã]o|version", re.IGNORECASE)
 _ASSUNTO_DE_AMBIENTE = re.compile(r"instalad|ambiente|python|aer|qiskit|pacote|depend[eê]nci|requirements", re.IGNORECASE)
 
@@ -519,7 +526,13 @@ def montar_prompt(mensagem, interpretacao, classificados, documentos, circuitos,
         partes.append("<resultados_qiskit>\n" + _bloco_circuitos(circuitos, codigos) + "\n</resultados_qiskit>")
     partes.append("<base_local>\n" + (contexto_local or "(nenhum trecho relevante na base local)") + "\n</base_local>")
     partes.append("<internet>\n" + (contexto_web or "(pesquisa na internet não executada ou sem resultados)") + "\n</internet>")
-    partes.append("Responda ao pedido seguindo as instruções.")
+    antigas = sorted(set(_APIS_REMOVIDAS.findall((contexto_local or "") + "\n" + (contexto_web or ""))))
+    if antigas:
+        partes.append("<aviso_de_versao>\nOs trechos acima citam " + ", ".join(antigas) + ", que não existem no Qiskit 2.6 "
+                      "(removidos no 1.0 ou no 2.0). Não os apresente como opções atuais; se citar, diga que foram "
+                      "removidos e indique o substituto (por exemplo, InverseCancellation no lugar de CXCancellation)."
+                      "\n</aviso_de_versao>")
+    partes.append(LEMBRETE_FINAL)
     return "\n\n".join(partes)
 
 

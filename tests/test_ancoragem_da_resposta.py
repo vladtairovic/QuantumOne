@@ -88,6 +88,18 @@ def test_pergunta_sobre_versoes_recebe_o_ambiente_da_api(contexto, llm_simulada)
     assert "<ambiente_quantumone>" in final and "qiskit-aer" in final and "Python 3." in final
 
 
+def test_trecho_com_api_removida_leva_aviso_de_versao_e_lembrete_no_fim():
+    import orquestrador
+    interpretacao = {"intencao": "conceito", "tipo_entrada": "linguagem_natural", "bibliotecas": ["qiskit"]}
+    prompt = orquestrador.montar_prompt("Como funciona o roteamento?", interpretacao, [], [], [],
+                                        "[Fonte 1] Use StochasticSwap ou SabreSwap.", "", "", {"objetivo": "x"})
+    assert "<aviso_de_versao>" in prompt and "StochasticSwap" in prompt.split("<aviso_de_versao>")[1]
+    assert prompt.endswith(orquestrador.LEMBRETE_FINAL)
+    limpo = orquestrador.montar_prompt("Como funciona o roteamento?", interpretacao, [], [], [],
+                                       "[Fonte 1] Use SabreSwap.", "", "", {"objetivo": "x"})
+    assert "<aviso_de_versao>" not in limpo
+
+
 def test_internet_descarta_resultados_gerais_fora_do_dominio():
     fora = {"fonte": "arxiv", "titulo": "Coreference resolution with transformers", "url": "u", "trecho": "NLP benchmark"}
     dentro = {"fonte": "arxiv", "titulo": "Benchmarking quantum compilers", "url": "v", "trecho": "qubit routing"}
