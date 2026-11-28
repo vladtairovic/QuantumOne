@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Vlad Tairovit. Todos os direitos reservados.
+# QuantumOne: uso, cópia e distribuição só com autorização escrita do autor (ver LICENSE).
 """Análise estrutural de circuitos e estimativa de recursos de simulação."""
 from collections import Counter
 

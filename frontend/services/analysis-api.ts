@@ -1,11 +1,6 @@
+// Copyright (c) 2026 Vlad Tairovit. Todos os direitos reservados.
+// QuantumOne: uso, cópia e distribuição só com autorização escrita do autor (ver LICENSE).
 export type CodeFormat = "python" | "qasm";
-export type AnalysisRequest = {
-  question: string;
-  code: string;
-  format?: CodeFormat;
-  backend: string;
-  top_k?: number;
-};
 export type Source = {
   document_id: string;
   chunk_id: string;
@@ -49,8 +44,8 @@ export type CircuitLimits = {
   optimization_timeout_seconds: number;
 };
 export async function getCircuitLimits(signal: AbortSignal): Promise<CircuitLimits> {
-  // Compose may restart the frontend before the API has finished loading.
-  // Retry only this read; an optimization POST must never be duplicated.
+  // O Compose pode reiniciar o frontend antes de a API terminar de carregar.
+  // Só esta leitura é repetida; um POST de otimização nunca pode ser duplicado.
   for (let attempt = 0; ; attempt++) {
     signal.throwIfAborted();
     try {
@@ -141,32 +136,6 @@ async function post<T>(
   if (!data) throw new AnalysisError("Resposta inválida do serviço.", 502);
   return { data, id: res.headers.get("x-request-id") || "" };
 }
-export async function createConversation(signal: AbortSignal) {
-  const session = await post<{ conversation_id: string }>(
-    "/conversations",
-    {},
-    signal,
-  );
-  return session.data.conversation_id;
-}
-
-export async function sendTurn(
-  conversationId: string,
-  input: string,
-  messageId: string,
-  settings: { top_k: number },
-  signal: AbortSignal,
-): Promise<AnalysisResponse> {
-  const { data, id } = await post<
-    Omit<AnalysisResponse, "answer"> & { response: string }
-  >(
-    "/conversations/" + conversationId + "/messages",
-    { input, message_id: messageId, ...settings },
-    signal,
-  );
-  return { ...data, answer: data.response, request_id: data.request_id || id };
-}
-
 export async function diagnoseCode(code: string, signal: AbortSignal, format: CodeFormat | "auto" = "auto") {
   const { data } = await post<DiagnosisResult>("/qiskit/diagnose", { code, format }, signal);
   return data;
@@ -193,10 +162,7 @@ export async function optimizeCircuit(
   };
 }
 
-// ---------------------------------------------------------------------------
-// Análise unificada: POST /analise e GET /analise/progresso/{id}
-// (contrato em contratos_analise.py).
-// ---------------------------------------------------------------------------
+// Análise unificada: POST /analise e GET /analise/progresso/{id} (contrato em contratos_analise.py).
 
 export type ArquivoEnviado = { nome: string; conteudo: string };
 export type EntradaAnalise = {

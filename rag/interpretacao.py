@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Vlad Tairovit. Todos os direitos reservados.
+# QuantumOne: uso, cópia e distribuição só com autorização escrita do autor (ver LICENSE).
 """Interpretação de entradas: tipo, linguagem, biblioteca, intenção e complexidade.
 
 Heurísticas determinísticas e explicáveis (sem LLM). Quando a entrada é

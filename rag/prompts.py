@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Vlad Tairovit. Todos os direitos reservados.
+# QuantumOne: uso, cópia e distribuição só com autorização escrita do autor (ver LICENSE).
 """Instruções enviadas à fila de LLMs do QuantumOne (somente base local)."""
 
 INSTRUCOES = """
@@ -46,16 +48,6 @@ Nível de detalhe e linguagem (sempre adaptados a quem pergunta):
   complexidade da pergunta: uma dúvida pontual pede uma resposta focada, um tema amplo pede uma
   explicação extensa e organizada em seções. Nunca entregue uma resposta rasa.
 """
-
-
-def construir_prompt(pergunta: str, contexto: str) -> str:
-    """Combina instruções, documentação e pergunta."""
-    return (
-        f"{INSTRUCOES}\n\n"
-        f"<documentacao>\n{contexto}\n</documentacao>\n\n"
-        f"<pergunta>\n{pergunta}\n</pergunta>\n\n"
-        "Responda à pergunta usando a documentação."
-    )
 
 
 INSTRUCOES_ANALISE = """

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Vlad Tairovit. Todos os direitos reservados.
+// QuantumOne: uso, cópia e distribuição só com autorização escrita do autor (ver LICENSE).
 import type { ReactNode } from "react";
 
 export type FeedbackTone = "error" | "warning" | "success" | "info" | "loading";

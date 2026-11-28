@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Vlad Tairovit. Todos os direitos reservados.
+# QuantumOne: uso, cópia e distribuição só com autorização escrita do autor (ver LICENSE).
 """Gera documentos/fontes_conhecimento.json a partir de listas curadas.
 
 Fluxo administrativo (nenhum passo roda durante consultas):

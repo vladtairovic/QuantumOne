@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Vlad Tairovit. Todos os direitos reservados.
+# QuantumOne: uso, cópia e distribuição só com autorização escrita do autor (ver LICENSE).
 """Validação com Docker/embeddings reais em um projeto Compose isolado.
 
 Execute da raiz: python scripts/validar_docker.py

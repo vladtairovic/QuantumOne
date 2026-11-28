@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Vlad Tairovit. Todos os direitos reservados.
+// QuantumOne: uso, cópia e distribuição só com autorização escrita do autor (ver LICENSE).
 import type { AnalysisResultRecord, ConversationRecord, EditorFileRecord, ProjectRecord } from "../layout/conversationTypes";
 
 export const MAX_WORKSPACE_BACKUP_BYTES = 10 * 1024 * 1024;

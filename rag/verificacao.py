@@ -1,13 +1,14 @@
+# Copyright (c) 2026 Vlad Tairovit. Todos os direitos reservados.
+# QuantumOne: uso, cópia e distribuição só com autorização escrita do autor (ver LICENSE).
 """Verificação frase a frase: cada frase da resposta precisa de suporte nas fontes citadas.
 
 Frases sem ``[Fonte N]`` são pontuadas contra todas as fontes; citações fora do intervalo
 tornam a frase não suportada. Blocos de código e o cabeçalho/limitação da resposta local
 não são avaliados.
 """
-import math
-import os
 import re
 
+from .recursos import fracao
 from .resposta_local import CABECALHO, LIMITACAO
 from .suporte import pontuar_suporte
 from .texto import frases
@@ -23,11 +24,7 @@ _CITACOES_APOS_PONTO = re.compile(r"([.!?])[ \t]*((?:\[Fonte \d+\][ \t]*)+)")
 # RAG_MIN_FIDELIDADE devem ser recalibrados com ``--respostas`` (respostas de LLM) e/ou com o embedder
 # passado em ``embed`` antes de a camada ser ligada por padrão.
 def _limiar_padrao(padrao=0.5):
-    try:
-        valor = float(os.getenv("RAG_LIMIAR_SUPORTE", str(padrao)))
-    except ValueError:
-        return padrao
-    return min(1.0, max(0.0, valor)) if math.isfinite(valor) else padrao
+    return fracao("RAG_LIMIAR_SUPORTE", padrao)
 
 
 def _frases_avaliaveis(resposta: str) -> list[str]:

@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Vlad Tairovit. Todos os direitos reservados.
+# QuantumOne: uso, cópia e distribuição só com autorização escrita do autor (ver LICENSE).
 """Entendimento da consulta: reescrita autônoma e multi-query com fallback local.
 
 ``expandir_consulta`` devolve a pergunta original seguida de até 3 variantes. Sem

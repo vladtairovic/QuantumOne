@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Vlad Tairovit. Todos os direitos reservados.
+# QuantumOne: uso, cópia e distribuição só com autorização escrita do autor (ver LICENSE).
 """Progresso ao vivo das análises (consultado por GET /analise/progresso/{id}).
 
 Armazenamento em memória do processo da API (uvicorn com um worker). Cada

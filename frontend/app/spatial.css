@@ -1,3 +1,5 @@
+/* Copyright (c) 2026 Vlad Tairovit. Todos os direitos reservados.
+   QuantumOne: uso, cópia e distribuição só com autorização escrita do autor (ver LICENSE). */
 /* =========================================================================
    QUANTUMONE — SPATIAL UI + NEON (camada 2)
    Carregada depois de glass.css (ver app/layout.tsx).
@@ -199,9 +201,7 @@
 .chat-user-message { border-radius: 16px 16px 6px 16px; }
 
 /* Rolagem fina nas listas de vidro. */
-.chat-log,
-.analysis-live-status-draft-text,
-.glass-dropdown-list {
+.analysis-live-status-draft-text {
   scrollbar-color: rgba(181, 138, 255, 0.35) transparent;
   scrollbar-width: thin;
 }
@@ -237,8 +237,7 @@
 .button-secondary:hover::before,
 .add-code-button:hover::before,
 .example-chip:hover::before,
-.glass-dropdown-trigger:hover::before,
-.glass-dropdown[data-open="true"] .glass-dropdown-trigger::before {
+.glass-dropdown-trigger:hover::before {
   opacity: 0.42;
 }
 
@@ -461,7 +460,6 @@ html[data-high-contrast="true"] :is(.glass-dropdown-trigger, .glass-dropdown-lis
 
 @media (forced-colors: active) {
   .spatial-bg { display: none; }
-  .glass-dropdown-list li.is-active { outline: 2px solid Highlight; }
   .glass-dropdown-trigger { border-color: CanvasText; }
 }
 

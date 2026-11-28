@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Vlad Tairovit. Todos os direitos reservados.
+# QuantumOne: uso, cópia e distribuição só com autorização escrita do autor (ver LICENSE).
 """Read-only HTTP smoke checks against a running API or the Next /api proxy.
 
 Usage: python scripts/verificar_circuitos_http.py --base-url http://127.0.0.1:3000/api

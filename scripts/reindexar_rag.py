@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Vlad Tairovit. Todos os direitos reservados.
+# QuantumOne: uso, cópia e distribuição só com autorização escrita do autor (ver LICENSE).
 """Reindexa documentos/base_documental.json na coleção do modelo ativo.
 
 Escreve somente na coleção definida por RAG_EMBEDDING_MODEL / RAG_CHUNK_TOKENS

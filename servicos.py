@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Vlad Tairovit. Todos os direitos reservados.
+# QuantumOne: uso, cópia e distribuição só com autorização escrita do autor (ver LICENSE).
 """Adaptador dos contratos HTTP para o RAG e o ChromaDB remoto."""
 import asyncio
 import logging

@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Vlad Tairovit. Todos os direitos reservados.
+# QuantumOne: uso, cópia e distribuição só com autorização escrita do autor (ver LICENSE).
 """Análise tolerante a erros de OpenQASM 2.0 (e conversão do subconjunto básico de 3.0).
 
 Diferente do parser do Qiskit, que para no primeiro erro, este analisador
@@ -14,7 +16,6 @@ Nenhum ângulo, porta ou qubit é inventado.
 """
 import ast
 import difflib
-import math
 import re
 
 # Portas de qelib1.inc: nome -> (parâmetros, qubits). Conferido em tests/test_diagnostico.py.

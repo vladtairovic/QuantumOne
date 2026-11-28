@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Vlad Tairovit. Todos os direitos reservados.
+# QuantumOne: uso, cópia e distribuição só com autorização escrita do autor (ver LICENSE).
 """Verificação adaptativa de equivalência entre o circuito original e o otimizado.
 
 Ordem de tentativa (do mais forte para o mais fraco), dentro de orçamentos:
@@ -26,8 +28,6 @@ from qiskit import QuantumCircuit, transpile
 from qiskit.exceptions import QiskitError
 
 from .analise import eh_clifford
-
-TOL = 1e-8
 
 
 def _orcamentos():

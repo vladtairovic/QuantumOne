@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Vlad Tairovit. Todos os direitos reservados.
+# QuantumOne: uso, cópia e distribuição só com autorização escrita do autor (ver LICENSE).
 """Glossário bilíngue usado na expansão de consultas.
 
 A maior parte da documentação oficial está em inglês, enquanto as perguntas

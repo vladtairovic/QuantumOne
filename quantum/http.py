@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Vlad Tairovit. Todos os direitos reservados.
+# QuantumOne: uso, cópia e distribuição só com autorização escrita do autor (ver LICENSE).
 """Streaming request envelope limit, including requests without Content-Length."""
 from uuid import uuid4
 from fastapi.responses import JSONResponse

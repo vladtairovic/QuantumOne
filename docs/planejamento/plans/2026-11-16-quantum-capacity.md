@@ -1,11 +1,9 @@
 # Circuit capacity implementation plan
 
-> Execution: inline, using executing-plans and test-driven-development. User supplied the full specification and explicitly requested concrete changes and tests.
-
 Goal: accept valid large QASM2 and restricted Python circuits, preserving existing API fields and RAG integrations.
 Architecture: shared environment settings; schema distinguishes request shape from domain failures; AST interpreter (no execution of user Python); bounded subprocess per optimization; Qiskit transpilation and bounded equivalence; frontend consumes server limits and sends summaries to the LLM.
 Tech stack: FastAPI/Pydantic, Qiskit 2.6.0, Next 16.4.6, Docker.
-Spec: user request in this chat (sections 1–12).
+Spec: requirements set by the project owner (sections 1–12).
 
 ## Evidence before changes
 Live Docker: 47 operations/20 qubits -> 200; 501 operations -> 422 HTTP_ERROR inside worker; 2000 lines/1997 operations -> 422 INVALID_INPUT at body.qasm before handler. Schema and frontend cap 10000 characters, service caps 500 operations. Missing qasm and invalid syntax also produce 422, for separate reasons. Original historical payload is unavailable; the access-log line alone cannot identify which case occurred.

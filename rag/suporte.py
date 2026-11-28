@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Vlad Tairovit. Todos os direitos reservados.
+# QuantumOne: uso, cópia e distribuição só com autorização escrita do autor (ver LICENSE).
 """Pontuação de suporte: o quanto uma frase está sustentada por um conjunto de fontes."""
 import math
 from collections.abc import Callable

@@ -1,10 +1,8 @@
+// Copyright (c) 2026 Vlad Tairovit. Todos os direitos reservados.
+// QuantumOne: uso, cópia e distribuição só com autorização escrita do autor (ver LICENSE).
 import type { SVGProps } from "react";
 
-/**
- * Ícones vetoriais consistentes (traço 1.6, grade 24px).
- * Substituem glifos de texto (▤, ⌁, ◷, ⚙ …), que variam de fonte para fonte
- * e desalinham rótulos e botões.
- */
+/** Ícones vetoriais (traço 1.6, grade de 24 px), iguais em qualquer fonte. */
 const paths = {
   plus: <path d="M12 5v14M5 12h14" />,
   files: (

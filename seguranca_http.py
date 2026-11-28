@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Vlad Tairovit. Todos os direitos reservados.
+# QuantumOne: uso, cópia e distribuição só com autorização escrita do autor (ver LICENSE).
 """Proteções HTTP da API: origem das chamadas, tamanho do corpo e cabeçalhos de resposta.
 
 A API não tem contas e escuta só em 127.0.0.1, mas um navegador aberto na mesma máquina alcança a porta.

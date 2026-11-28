@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Vlad Tairovit. Todos os direitos reservados.
+# QuantumOne: uso, cópia e distribuição só com autorização escrita do autor (ver LICENSE).
 """Resposta extrativa local: funciona sem LLM, sem internet e sem cota.
 
 Seleciona as frases mais pertinentes dos trechos recuperados e as apresenta

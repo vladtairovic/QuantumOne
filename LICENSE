@@ -1,0 +1,133 @@
+LICENÇA PROPRIETÁRIA DO QUANTUMONE
+Versão 1.0, 28 de novembro de 2026
+
+Copyright © 2026 Vlad Tairovit. Todos os direitos reservados.
+
+O QuantumOne é obra intelectual de autoria e titularidade exclusiva de Vlad
+Tairovit (o "Autor"). Esta licença abrange todo o conteúdo deste repositório
+(o "Software"): código-fonte e código-objeto, arquitetura, prompts, interface,
+textos, imagens, documentação, testes, scripts e configurações. O Software é
+protegido pela Lei nº 9.609/1998 (Lei do Software), pela Lei nº 9.610/1998
+(Lei de Direitos Autorais) e pelos tratados internacionais aplicáveis, entre
+eles a Convenção de Berna.
+
+1. NENHUMA LICENÇA IMPLÍCITA
+   Ter acesso ao Software, inclusive por convite a um repositório privado, não
+   transfere nenhum direito. Todo uso que o Autor não tenha autorizado
+   expressamente e por escrito é proibido.
+
+2. PROIBIÇÕES
+   Sem autorização prévia, expressa e escrita do Autor, é proibido, no todo ou
+   em parte:
+   a) clonar, copiar, baixar, espelhar ou reproduzir o Software por qualquer
+      meio;
+   b) distribuir, publicar, vender, alugar, sublicenciar, ceder ou disponibilizar
+      o Software a terceiros, inclusive como serviço em rede (SaaS);
+   c) criar forks do repositório, públicos ou privados;
+   d) modificar, adaptar, traduzir ou criar obras derivadas do Software;
+   e) usar o código-fonte, a arquitetura, os prompts, a interface ou a
+      documentação como base, referência ou insumo para criar projetos,
+      produtos ou serviços semelhantes ou concorrentes. Isso inclui reescrita,
+      engenharia reversa e treinamento de modelos de inteligência artificial;
+   f) remover, ocultar ou alterar avisos de direitos autorais, créditos de
+      autoria ou esta licença.
+
+3. CRÉDITOS OBRIGATÓRIOS
+   Todo uso autorizado pelo Autor deve manter, de forma visível, o crédito
+   "QuantumOne, criado por Vlad Tairovit" e o aviso "Copyright © 2026 Vlad
+   Tairovit. Todos os direitos reservados." no código, na interface, na
+   documentação e em qualquer material de divulgação. É proibido apresentar o
+   Software, ou parte dele, como obra de outra pessoa.
+
+4. AUTORIZAÇÕES
+   Pedidos de autorização devem ser enviados ao Autor pelo perfil
+   https://github.com/vladtairovic. Uma autorização só vale se for escrita,
+   identificar quem a recebe e se limita ao que nela estiver descrito.
+
+5. COMPONENTES DE TERCEIROS
+   As bibliotecas e ferramentas de terceiros usadas pelo Software (por exemplo
+   Qiskit, FastAPI, Next.js, React e ChromaDB) e o conteúdo público coletado
+   para a base de conhecimento continuam sob as licenças de seus titulares.
+   Esta licença não os abrange e não reivindica direitos sobre eles.
+
+6. AUSÊNCIA DE GARANTIA
+   O Software é fornecido no estado em que se encontra, sem garantia de
+   qualquer tipo. Na máxima extensão permitida em lei, o Autor não responde por
+   danos decorrentes do uso do Software ou da impossibilidade de usá-lo.
+
+7. VIOLAÇÃO
+   A violação desta licença encerra imediatamente qualquer autorização
+   concedida e sujeita o infrator às sanções civis e penais previstas em lei,
+   inclusive à indenização por perdas e danos.
+
+8. LEI APLICÁVEL
+   Esta licença é regida pelas leis da República Federativa do Brasil.
+
+
+-------------------------------------------------------------------------------
+
+QUANTUMONE PROPRIETARY LICENSE (English version)
+Version 1.0, November 28, 2026
+
+Copyright © 2026 Vlad Tairovit. All rights reserved.
+
+If the two versions differ, the Portuguese version prevails.
+
+QuantumOne is an intellectual work authored and exclusively owned by Vlad
+Tairovit (the "Author"). This license covers everything in this repository
+(the "Software"): source and object code, architecture, prompts, user
+interface, text, images, documentation, tests, scripts and configuration. The
+Software is protected by Brazilian Law No. 9,609/1998 (Software Law), Law
+No. 9,610/1998 (Copyright Law) and the applicable international treaties,
+including the Berne Convention.
+
+1. NO IMPLIED LICENSE
+   Access to the Software, including by invitation to a private repository,
+   grants no rights. Any use not expressly authorized in writing by the Author
+   is prohibited.
+
+2. PROHIBITED ACTS
+   Without the Author's prior, express, written authorization, you may not, in
+   whole or in part:
+   a) clone, copy, download, mirror or reproduce the Software by any means;
+   b) distribute, publish, sell, rent, sublicense, assign or make the Software
+      available to third parties, including as a network service (SaaS);
+   c) fork the repository, publicly or privately;
+   d) modify, adapt, translate or create derivative works of the Software;
+   e) use the source code, architecture, prompts, interface or documentation
+      as a basis, reference or input for similar or competing projects,
+      products or services. This includes rewriting, reverse engineering and
+      training artificial intelligence models;
+   f) remove, hide or alter copyright notices, authorship credits or this
+      license.
+
+3. MANDATORY CREDIT
+   Any use authorized by the Author must visibly keep the credit "QuantumOne,
+   created by Vlad Tairovit" and the notice "Copyright © 2026 Vlad Tairovit.
+   All rights reserved." in the code, the interface, the documentation and any
+   promotional material. Presenting the Software, or any part of it, as the
+   work of someone else is prohibited.
+
+4. AUTHORIZATIONS
+   Requests must be sent to the Author through https://github.com/vladtairovic.
+   An authorization is valid only if it is written, names its recipient, and
+   it is limited to what it describes.
+
+5. THIRD-PARTY COMPONENTS
+   Third-party libraries and tools used by the Software (for example Qiskit,
+   FastAPI, Next.js, React and ChromaDB) and the public content collected for
+   the knowledge base remain under their owners' licenses. This license does
+   not cover them and claims no rights over them.
+
+6. NO WARRANTY
+   The Software is provided "as is", without warranty of any kind. To the
+   maximum extent permitted by law, the Author is not liable for any damage
+   arising from the use of, or inability to use, the Software.
+
+7. VIOLATION
+   Any violation of this license immediately terminates any authorization
+   granted and subjects the infringer to the civil and criminal penalties
+   provided by law, including compensation for losses and damages.
+
+8. GOVERNING LAW
+   This license is governed by the laws of the Federative Republic of Brazil.

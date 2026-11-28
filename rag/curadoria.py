@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Vlad Tairovit. Todos os direitos reservados.
+# QuantumOne: uso, cópia e distribuição só com autorização escrita do autor (ver LICENSE).
 """Curadoria da base: normalização, deduplicação, classificação e detecção de
 conteúdo desatualizado. Usada pela sincronização administrativa e pela carga
 do conhecimento interno. Não acessa a rede.

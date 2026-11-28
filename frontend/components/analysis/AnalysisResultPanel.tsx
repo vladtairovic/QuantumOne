@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Vlad Tairovit. Todos os direitos reservados.
+// QuantumOne: uso, cópia e distribuição só com autorização escrita do autor (ver LICENSE).
 "use client";
 
 import { Fragment, useState, type ReactNode } from "react";
@@ -49,10 +51,8 @@ function attemptLabel(result: string) {
   return result.replace(/_/g, " ");
 }
 
-// ---------------------------------------------------------------------------
 // Resposta em Markdown mínimo: quebras de linha, blocos ``` como <pre><code>,
 // títulos (#), **negrito** e `código`. Tudo vira elementos React (sem HTML bruto).
-// ---------------------------------------------------------------------------
 
 type AnswerBlock = { kind: "text" | "code"; content: string; lang?: string };
 
@@ -121,9 +121,7 @@ function AnswerText({ text }: { text: string }) {
   );
 }
 
-// ---------------------------------------------------------------------------
 // Circuitos analisados
-// ---------------------------------------------------------------------------
 
 function BeforeAfter({ label, before, after }: { label: string; before?: number; after?: number }) {
   if (before === undefined && after === undefined) return null;

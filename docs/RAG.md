@@ -77,8 +77,8 @@ Ajustes calibrados no gabarito, e só mantidos porque melhoraram as métricas: r
 
 ## Camadas opcionais (implementadas; desligadas por padrão no código, reranker ligado na implantação Docker)
 
-Projeto e plano: [design](superpowers/specs/2026-11-27-rag-profissional-design.md) e
-[plano](superpowers/plans/2026-11-27-rag-profissional.md). Cada camada liga com `RAG_<NOME>=1`
+Projeto e plano: [design](planejamento/specs/2026-11-27-rag-profissional-design.md) e
+[plano](planejamento/plans/2026-11-27-rag-profissional.md). Cada camada liga com `RAG_<NOME>=1`
 (`rag/recursos.py`; qualquer outro valor, ou variável ausente, significa desligada). **Nenhuma camada virou
 padrão no código** (na implantação Docker o reranker vem ligado por decisão do dono, ver "Docker" abaixo): as camadas medidas não mostraram ganho (consulta, MMR, embeddings e5) ou deixam uma escolha ao dono
 (reranker), e a verificação e o orçamento não foram medidos (ver "Medições com modelos reais"). O caminho padrão é o mesmo de antes, acrescido apenas do campo `trace`.

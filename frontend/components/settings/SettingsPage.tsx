@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Vlad Tairovit. Todos os direitos reservados.
+// QuantumOne: uso, cópia e distribuição só com autorização escrita do autor (ver LICENSE).
 "use client";
 
 import { useEffect, useRef, useState } from "react";
@@ -219,7 +221,7 @@ export default function SettingsPage() {
             if (value === null) window.localStorage.removeItem(key);
             else window.localStorage.setItem(key, value);
           } catch {
-            // Best effort rollback after a quota or storage failure.
+            // Desfaz o que for possível depois de falta de cota ou erro de armazenamento.
           }
         }
         throw error;
@@ -271,6 +273,7 @@ export default function SettingsPage() {
           <a href="#workspace-settings">Workspace</a>
           <a href="#chat-settings">Conversa</a>
           <a href="#data-settings">Dados e recuperação</a>
+          <a href="#about-settings">Sobre</a>
         </nav>
 
         <div className="settings-page-content">
@@ -475,6 +478,19 @@ export default function SettingsPage() {
             </div>
             {restoreMessage && <FeedbackMessage tone={restoreMessage.tone} className="settings-data-note" message={restoreMessage.message} action={restoreMessage.action} />}
             <p className="settings-data-note">Restauração entre instalações e verificação de atualizações dependem da versão desktop.</p>
+          </section>
+
+          <section className="panel settings-page-card" id="about-settings">
+            <div className="settings-card-heading">
+              <span className="settings-card-icon" aria-hidden="true"><Icon name="sparkle" size={18} /></span>
+              <div>
+                <h2>Sobre o QuantumOne</h2>
+                <p>Criado por Vlad Tairovit.</p>
+              </div>
+            </div>
+            <p className="settings-data-note">
+              Copyright © 2026 Vlad Tairovit. Todos os direitos reservados. Cópia, distribuição, forks e obras derivadas só com autorização escrita do autor, mantidos os créditos.
+            </p>
           </section>
         </div>
       </div>

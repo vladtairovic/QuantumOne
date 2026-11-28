@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Vlad Tairovit. Todos os direitos reservados.
+# QuantumOne: uso, cópia e distribuição só com autorização escrita do autor (ver LICENSE).
 """Formatos de entrada e saída da API. Não há regras de Qiskit ou ChromaDB."""
 from typing import Annotated, Literal
 from uuid import UUID

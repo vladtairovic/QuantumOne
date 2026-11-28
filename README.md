@@ -9,6 +9,8 @@ quânticos em uma única plataforma.
 
 `Qiskit 2.6` · `IA generativa` · `RAG` · `até 30 qubits` · `FastAPI` · `Next.js 16` · `Docker`
 
+Criado por **Vlad Tairovit**. Software proprietário, todos os direitos reservados ([licença](#licença-e-autoria)).
+
 ---
 
 ## Sumário
@@ -32,6 +34,7 @@ quânticos em uma única plataforma.
 9. [Estrutura do repositório](#estrutura-do-repositório)
 10. [Limitações conhecidas](#limitações-conhecidas)
 11. [Documentação detalhada](#documentação-detalhada)
+12. [Licença e autoria](#licença-e-autoria)
 
 ---
 
@@ -91,7 +94,8 @@ as imagens e os modelos, e deixe o Docker Desktop aberto. A API usa até 4 GB de
 
 ### 2. Clone o repositório
 
-A conta precisa ter acesso ao repositório (dona ou colaboradora convidada).
+A conta precisa ter acesso ao repositório (dona ou colaboradora convidada) e autorização escrita do autor:
+clonar, copiar ou distribuir o projeto sem ela é proibido pela [licença](#licença-e-autoria).
 
 ```powershell
 gh auth login
@@ -310,6 +314,11 @@ Erros da própria entrada (por exemplo, um circuito inválido) não são repetid
 - Conteúdo de arquivos, da base e da internet é tratado como dado, nunca como instrução para a IA.
 - Contêineres sem privilégios extras (`no-new-privileges`, `cap_drop: ALL`, `pids_limit`); ChromaDB e Redis
   sem porta publicada no host; frontend e API ligados só a `127.0.0.1`.
+- A API recusa chamadas que alteram dados vindas de outros sites (cabeçalhos `Origin` e `Sec-Fetch-Site`,
+  contra upload forjado e DNS rebinding), limita o tamanho de cada requisição e envia cabeçalhos de segurança;
+  o frontend usa uma Content-Security-Policy que só admite recursos da própria origem.
+- Dependências auditadas com `pip-audit` e `npm audit`. Detalhes e riscos aceitos em
+  [docs/SEGURANCA.md](docs/SEGURANCA.md).
 - Com a chave configurada, o pedido, o código enviado e os trechos recuperados vão para a NVIDIA. Para nada
   sair da máquina: `QONE_LLM=local` e `QONE_PESQUISA_WEB=0`.
 
@@ -390,6 +399,7 @@ análise completa, de 40 s a pouco mais de 1 min. Detalhes, demais camadas e com
 ├── main.py, orquestrador.py        API FastAPI e orquestrador da análise unificada
 ├── contratos.py, contratos_analise.py   contratos Pydantic das rotas
 ├── servicos.py                     inicialização e serviços da API
+├── seguranca_http.py               proteções HTTP (origem, tamanho do corpo, cabeçalhos)
 ├── cli.py, qone_core.py, qone_store.py   CLI interativa (qone)
 ├── qone_cli.py                     CLI de comandos avulsos
 ├── rag/                            busca, camadas, fila de LLMs, pesquisa na internet, avaliação
@@ -401,7 +411,8 @@ análise completa, de 40 s a pouco mais de 1 min. Detalhes, demais camadas e com
 ├── scripts/                        validação Docker, benchmarks e utilitários
 ├── docs/                           documentação técnica detalhada
 ├── compose.yaml, Dockerfile        implantação com Docker
-└── .env.example                    modelo de configuração (copie para .env)
+├── .env.example                    modelo de configuração (copie para .env)
+└── LICENSE                         licença proprietária (todos os direitos reservados)
 ```
 
 ## Limitações conhecidas
@@ -429,3 +440,13 @@ análise completa, de 40 s a pouco mais de 1 min. Detalhes, demais camadas e com
 | [API-DETALHADA.md](docs/API-DETALHADA.md) | Contratos da API. |
 | [BENCHMARKS.md](docs/BENCHMARKS.md) | Resultados, problemas resolvidos e limitações. |
 | [circuitos-grandes.md](docs/circuitos-grandes.md) | Limites e estratégias para circuitos grandes. |
+
+## Licença e autoria
+
+Copyright © 2026 **Vlad Tairovit**. Todos os direitos reservados.
+
+O QuantumOne é software proprietário, de autoria e titularidade de Vlad Tairovit. Sem autorização prévia e
+escrita do autor, é proibido clonar, copiar, distribuir, criar forks ou obras derivadas e usar o código-fonte
+para criar projetos semelhantes. Todo uso autorizado deve manter os créditos ao autor. Os termos completos,
+em português e em inglês, estão no arquivo [LICENSE](LICENSE). Bibliotecas de terceiros (Qiskit, FastAPI,
+Next.js e outras) seguem as licenças de seus próprios titulares.

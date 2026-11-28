@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Vlad Tairovit. Todos os direitos reservados.
+# QuantumOne: uso, cópia e distribuição só com autorização escrita do autor (ver LICENSE).
 """Benchmark reproduzível do motor de circuitos do QuantumOne.
 
 Gera uma suíte progressiva (2 a 30 qubits) com circuitos aleatórios,

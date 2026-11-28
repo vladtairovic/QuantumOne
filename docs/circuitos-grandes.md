@@ -114,7 +114,7 @@ Documentação primária consultada: [QASM2/Qiskit](https://quantum.cloud.ibm.co
 
 157 testes Python aprovados, 1 teste optativo de RAG ao vivo omitido; 4 testes frontend aprovados; lint, TypeScript e build de produção aprovados. Foram executados 28 casos HTTP na versão final dos contêineres (14 na API e 14 pelo frontend), com os status esperados. Entradas de 2.000 linhas/20 qubits levaram aproximadamente 1,5–1,6 s nesses exemplos; entradas de 5.000 operações também passaram. Os serviços API e frontend estão saudáveis. Os cinco avisos da suíte são de depreciação de dependências.
 
-Relatórios: [API](../artifacts/quantum-capacity-api.json), [proxy](../artifacts/quantum-capacity-proxy.json). Evidências e decisões completas: [plano concluído](superpowers/plans/2026-11-16-quantum-capacity.md).
+Relatórios: [API](../artifacts/quantum-capacity-api.json), [proxy](../artifacts/quantum-capacity-proxy.json). Evidências e decisões completas: [plano concluído](planejamento/plans/2026-11-16-quantum-capacity.md).
 
 Arquivos alterados/adicionados:
 

@@ -17,7 +17,7 @@ Adaptações necessárias:
 O upstream ainda não tinha análise conectada. Portanto, esta entrega preserva seu visual, mas não é cópia byte a byte de todos os componentes: as adaptações acima são necessárias para operação real.
 Não foram adicionadas opções de hardware ausentes no repositório. Não há métricas fictícias ou resposta simulada em produção.
 
-Rollback: frontend anterior preservado em artifacts/frontend-before-develop-20261113 (ignorado pelo Git e Docker). Para reverter, pare frontend, arquive a versão atual, restaure aquela pasta como frontend e execute docker compose up --build -d frontend. Não remova volumes.
+Rollback: o frontend anterior está no histórico do Git (commit `ca66034`, pasta `artifacts/frontend-before-develop-20261113`), fora da árvore atual. Para reverter, pare o frontend, restaure aquela pasta como `frontend` e execute docker compose up --build -d frontend. Não remova volumes.
 
 Verificações:
 - Build produção Next.js/TypeScript.
@@ -27,3 +27,5 @@ Verificações:
 - npm ci reportou 8 vulnerabilidades moderadas no conjunto de dependências herdado. Não foi aplicado upgrade incompatível automaticamente.
 
 Nenhum push realizado. Credencial e dados existentes preservados somente localmente.
+
+Atualização de 28/11/2026: LoadingView, AnalysisFeedback, SettingsPanel e integration.css deixaram de ser usados pela interface e foram removidos; as capturas citadas acima ficam no histórico do Git.

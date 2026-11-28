@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Vlad Tairovit. Todos os direitos reservados.
+# QuantumOne: uso, cópia e distribuição só com autorização escrita do autor (ver LICENSE).
 """Coletor de fallbacks por requisição (ContextVar): as camadas registram o motivo quando
 caem no comportamento anterior. Fora de um traço ativo, tudo aqui é um no-op que nunca lança."""
 from contextvars import ContextVar, Token

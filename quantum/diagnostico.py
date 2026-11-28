@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Vlad Tairovit. Todos os direitos reservados.
+# QuantumOne: uso, cópia e distribuição só com autorização escrita do autor (ver LICENSE).
 """Motor universal de interpretação, diagnóstico e correção do QuantumOne.
 
 Pipeline: detectar tipo -> identificar linguagem/versão/biblioteca -> inferir

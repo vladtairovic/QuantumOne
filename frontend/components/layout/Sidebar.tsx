@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Vlad Tairovit. Todos os direitos reservados.
+// QuantumOne: uso, cópia e distribuição só com autorização escrita do autor (ver LICENSE).
 
 "use client";
 
@@ -349,6 +351,7 @@ export default function Sidebar({
         <span className="sidebar-status" />
       </div>
 
+      <p className="sidebar-credit">© 2026 Vlad Tairovit</p>
     </aside>
   );
 }

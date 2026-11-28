@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Vlad Tairovit. Todos os direitos reservados.
+# QuantumOne: uso, cópia e distribuição só com autorização escrita do autor (ver LICENSE).
 """Atualiza os documentos do lote, sem apagar documentos não incluídos nele."""
 import json
 from collections import defaultdict

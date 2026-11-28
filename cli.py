@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Vlad Tairovit. Todos os direitos reservados.
+# QuantumOne: uso, cópia e distribuição só com autorização escrita do autor (ver LICENSE).
 """QuantumOne CLI: interface do terminal para ferramentas locais e para a API do QuantumOne.
 
 Comando `qone` (ferramentas locais em qone_core.py, histórico em qone_store.py; a CLI de comandos avulsos

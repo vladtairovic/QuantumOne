@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Vlad Tairovit. Todos os direitos reservados.
+# QuantumOne: uso, cópia e distribuição só com autorização escrita do autor (ver LICENSE).
 """Camada de conhecimento técnico próprio do QuantumOne.
 
 Os textos ficam em ``documentos/conhecimento_interno/*.md`` (autoria do

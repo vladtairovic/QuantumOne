@@ -2,6 +2,8 @@
   "name": "frontend_aplicacao",
   "version": "0.1.0",
   "private": true,
+  "author": "Vlad Tairovit",
+  "license": "UNLICENSED",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

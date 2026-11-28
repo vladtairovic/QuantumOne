@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Vlad Tairovit. Todos os direitos reservados.
+# QuantumOne: uso, cópia e distribuição só com autorização escrita do autor (ver LICENSE).
 """Pesquisa na internet para complementar a base local (sem chave e sem cota paga).
 
 Fontes (endereços fixos, sem seguir links arbitrários):

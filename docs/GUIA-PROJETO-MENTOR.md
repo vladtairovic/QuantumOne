@@ -160,18 +160,15 @@ docker compose down
 | `eslint.config.mjs` | Configuração de lint. |
 | `app/page.tsx` | Página principal da aplicação. |
 | `app/layout.tsx` | Layout HTML global, metadados e estilos compartilhados. |
-| `app/globals.css`, `app/integration.css` | Estilos globais e da interface integrada. |
+| `app/globals.css` e demais `app/*.css` | Estilos globais e camadas visuais (vidro, espacial, perfil, ferramentas). |
 | `services/analysis-api.ts` | Cliente HTTP tipado: consulta limites, abre conversa, envia mensagem e chama o otimizador. |
 | `components/analysis/AnalysisForm.tsx` | Estado do editor/chat, seleção de formato, histórico local e orquestração do fluxo de análise. |
 | `components/analysis/CodeEditor.tsx` | Editor CodeMirror, com realce simples para QASM2. |
-| `components/analysis/SettingsPanel.tsx` | Configurações expostas da recuperação e da consulta. |
 | `components/analysis/ResultsView.tsx` | Resposta, métricas Qiskit, fontes e proposta otimizada. |
 | `components/analysis/SourceDrawer.tsx` | Painel para inspecionar fontes citadas. |
-| `components/analysis/LoadingView.tsx` | Estado visual de processamento. |
-| `components/analysis/AnalysisFeedback.tsx` | Mensagens de validação, erro e feedback. |
 | `tests/analysis-api.test.cjs` | Testes do cliente API frontend em Node. |
 | `public/` | Logo e recursos estáticos. |
-| `README.md`, `AGENTS.md` | Orientações locais da aplicação frontend e instruções ao agente de código. |
+| `README.md` | Orientações locais da aplicação frontend. |
 
 ### Dados, documentação e validação
 

@@ -33,6 +33,13 @@ model_cache/
 *.log
 *.jsonl
 documentos/chunks*.json
+# Saídas locais e de CI. Só os snapshots de conhecimento (usados pelos testes) e os relatórios citados
+# em docs/circuitos-grandes.md ficam no repositório.
+artifacts/*
+!artifacts/conhecimento/
+!artifacts/quantum-capacity-api.json
+!artifacts/quantum-capacity-proxy.json
+artifacts/conhecimento/.sync.lock
 dist/
 build/
 *.egg-info/

@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Vlad Tairovit. Todos os direitos reservados.
+# QuantumOne: uso, cópia e distribuição só com autorização escrita do autor (ver LICENSE).
 """Fila de prioridade de LLMs via API compatível com OpenAI (NVIDIA NIM por padrão).
 
 Regras da fila (pedido do projeto):

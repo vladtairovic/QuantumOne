@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Vlad Tairovit. Todos os direitos reservados.
+# QuantumOne: uso, cópia e distribuição só com autorização escrita do autor (ver LICENSE).
 """Pipeline RAG do QuantumOne: somente base local.
 
 Pergunta -> interpretação -> recuperação híbrida -> verificação de evidência
@@ -8,7 +10,6 @@ busca. A fila de LLMs, quando configurada, recebe somente a pergunta e os
 trechos locais, sem ferramenta de busca.
 """
 import logging
-import math
 import os
 
 from . import busca_chromadb, cliente_llm, configuracao, recursos, resposta_local, traco, verificacao
@@ -53,11 +54,7 @@ def _fonte(d):
 
 
 def _fidelidade_minima(padrao=0.6):
-    try:
-        valor = float(os.getenv("RAG_MIN_FIDELIDADE", str(padrao)))
-    except ValueError:
-        return padrao
-    return min(1.0, max(0.0, valor)) if math.isfinite(valor) else padrao
+    return recursos.fracao("RAG_MIN_FIDELIDADE", padrao)
 
 
 def _verificar(texto, fontes, avisos, base):

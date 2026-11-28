@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Vlad Tairovit. Todos os direitos reservados.
+# QuantumOne: uso, cópia e distribuição só com autorização escrita do autor (ver LICENSE).
 """Reranker neural opcional (cross-encoder) aplicado após a fusão RRF.
 
 Desligado por padrão: só age com ``RAG_RERANKER=1`` (ver ``recursos.ativo``).
@@ -62,13 +64,18 @@ def _criar_modelo(nome):
     )
 
 
+def _modelo_configurado():
+    """Nome do cross-encoder em RAG_RERANKER_MODEL (vazio se não definido)."""
+    return os.getenv("RAG_RERANKER_MODEL", "").strip()
+
+
 def _obter_modelo():
     """Carrega o cross-encoder uma vez (sob lock); devolve None se indisponível."""
     with _LOCK:
         if _ESTADO["tentou"]:
             return _ESTADO["modelo"]
         _ESTADO["tentou"] = True
-        nome = os.getenv("RAG_RERANKER_MODEL", "").strip()
+        nome = _modelo_configurado()
         if not nome:
             log.warning("Reranker ligado, mas RAG_RERANKER_MODEL não está definido; mantendo a ordem original.")
             return None
@@ -88,7 +95,7 @@ def pre_carregar() -> bool:
     traceback; as consultas seguintes caem no fallback seguro de ``reordenar``. Não baixa nada a menos que
     ``GROWUP_PERMITIR_DOWNLOAD=1`` (a regra vem de ``_criar_modelo``)."""
     try:
-        if not recursos.ativo("reranker") or not os.getenv("RAG_RERANKER_MODEL", "").strip():
+        if not recursos.ativo("reranker") or not _modelo_configurado():
             return False
         with _LOCK:
             if _ESTADO["aquecido"]:
@@ -102,7 +109,7 @@ def pre_carregar() -> bool:
             _ESTADO["aquecido"] = True
         # Canal do uvicorn: o INFO da aplicação não aparece nos logs do contêiner (logging sem configuração).
         logging.getLogger("uvicorn.error").info("Reranker '%s' carregado e aquecido em %.1f s.",
-                 os.getenv("RAG_RERANKER_MODEL", "").strip(), time.monotonic() - inicio)
+                 _modelo_configurado(), time.monotonic() - inicio)
         return True
     except Exception as erro:  # noqa: BLE001 - o aquecimento nunca pode impedir a API de subir
         log.warning("Aquecimento do reranker falhou (%s); as consultas usarão a ordem original.",
@@ -117,7 +124,7 @@ def disponivel(_cache_dir=None) -> bool:
     with _LOCK:
         if _ESTADO["tentou"]:
             return _ESTADO["modelo"] is not None
-    nome = os.getenv("RAG_RERANKER_MODEL", "").strip()
+    nome = _modelo_configurado()
     if not nome:
         return False
     try:

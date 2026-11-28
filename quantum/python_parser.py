@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Vlad Tairovit. Todos os direitos reservados.
+# QuantumOne: uso, cópia e distribuição só com autorização escrita do autor (ver LICENSE).
 """Interpret a bounded construction subset of Python; never execute source.
 
 Supported: Qiskit circuit/register imports, numeric arithmetic, math constants,

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Vlad Tairovit. Todos os direitos reservados.
+// QuantumOne: uso, cópia e distribuição só com autorização escrita do autor (ver LICENSE).
 /**
  * Fundo dinâmico atrás das superfícies de vidro: orbes de neon que derivam
  * devagar, uma grade em perspectiva e um brilho que segue o cursor.

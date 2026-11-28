@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Vlad Tairovit. Todos os direitos reservados.
+# QuantumOne: uso, cópia e distribuição só com autorização escrita do autor (ver LICENSE).
 """Benchmark do motor de diagnóstico e correção.
 
 Cada caso traz a entrada (danificada ou válida) e os códigos de problema

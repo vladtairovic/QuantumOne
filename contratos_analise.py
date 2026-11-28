@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Vlad Tairovit. Todos os direitos reservados.
+# QuantumOne: uso, cópia e distribuição só com autorização escrita do autor (ver LICENSE).
 """Contrato da análise unificada (POST /analise) e do progresso ao vivo.
 
 Uma única chamada aceita texto, código, arquivos soltos e pastas de projeto

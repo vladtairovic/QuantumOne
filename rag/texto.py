@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Vlad Tairovit. Todos os direitos reservados.
+# QuantumOne: uso, cópia e distribuição só com autorização escrita do autor (ver LICENSE).
 """Normalização e tokenização compartilhadas pela busca lexical, pela resposta
 local e pela avaliação do RAG. Sem dependências externas."""
 import re

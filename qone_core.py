@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Vlad Tairovit. Todos os direitos reservados.
+# QuantumOne: uso, cópia e distribuição só com autorização escrita do autor (ver LICENSE).
 """Ferramentas locais da CLI interativa (cli.py). Nenhuma operação depende de input() ou print().
 
 Propostas por POST /assistente/proposta (fila de LLMs NVIDIA); otimização e diagnóstico pelo motor

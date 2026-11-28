@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Vlad Tairovit. Todos os direitos reservados.
+# QuantumOne: uso, cópia e distribuição só com autorização escrita do autor (ver LICENSE).
 """Ingestão mínima de arquivos textuais e catálogo derivado da mesma coleção."""
 from datetime import datetime, timezone
 from hashlib import sha256

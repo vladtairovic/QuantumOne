@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Vlad Tairovit. Todos os direitos reservados.
+# QuantumOne: uso, cópia e distribuição só com autorização escrita do autor (ver LICENSE).
 """Configuração compartilhada: indexação e busca usam o mesmo modelo e servidor."""
 import hashlib
 import logging

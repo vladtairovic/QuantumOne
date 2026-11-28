@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Vlad Tairovit. Todos os direitos reservados.
+# QuantumOne: uso, cópia e distribuição só com autorização escrita do autor (ver LICENSE).
 """Acesso exclusivo por HTTP; nunca abre ou cria um banco local."""
 import os
 from functools import lru_cache

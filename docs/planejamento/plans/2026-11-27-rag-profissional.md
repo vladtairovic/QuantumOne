@@ -1,6 +1,4 @@
-# RAG profissional do QuantumOne — Implementation Plan
-
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+# RAG profissional do QuantumOne — plano de implementação
 
 **Goal:** Elevar o RAG (recuperação, consulta, contexto e verificação) medindo cada camada contra um benchmark ampliado.
 
@@ -8,7 +6,7 @@
 
 **Tech Stack:** Python 3.12, sentence-transformers (embeddings e cross-encoder), ChromaDB via HTTP, numpy, pytest.
 
-**Spec:** `docs/superpowers/specs/2026-11-27-rag-profissional-design.md`
+**Spec:** `docs/planejamento/specs/2026-11-27-rag-profissional-design.md`
 
 ## Global Constraints
 

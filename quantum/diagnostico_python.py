@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Vlad Tairovit. Todos os direitos reservados.
+# QuantumOne: uso, cópia e distribuição só com autorização escrita do autor (ver LICENSE).
 """Análise estática de código Python/Qiskit, tolerante a erros. Nunca executa o código.
 
 Detecta, sem executar:

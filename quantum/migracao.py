@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Vlad Tairovit. Todos os direitos reservados.
+# QuantumOne: uso, cópia e distribuição só com autorização escrita do autor (ver LICENSE).
 """Regras de migração de APIs do Qiskit (0.x/1.x -> 2.x).
 
 Cada regra traz um verificador executável: os testes confirmam, contra o

@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Vlad Tairovit. Todos os direitos reservados.
+# QuantumOne: uso, cópia e distribuição só com autorização escrita do autor (ver LICENSE).
 """Avaliação objetiva e reproduzível do RAG do QuantumOne.
 
 Executa o MESMO código de recuperação de produção (``busca_chromadb``) sobre
@@ -324,10 +326,6 @@ def ler_variantes_existentes(caminho):
                          "corrija ou apague o arquivo e rode de novo.") from erro
 
 
-class VariantesInterrompidas(Exception):
-    """Disjuntor: muitas falhas seguidas da reescrita; o progresso já foi salvo."""
-
-
 def _expandir_com_tentativas(pergunta, tentativas, pausa):
     """Resultado de ``expandir_consulta`` ou ``None`` se a LLM falhou em todas as tentativas.
 
@@ -347,9 +345,9 @@ def gerar_variantes(casos, caminho, a_cada=20, tentativas=3, pausa=1.0, limite_f
 
     Retomável: ids já presentes são pulados. Falhas da LLM (após ``tentativas``) NÃO são gravadas, para
     que uma nova execução as repita; ``limite_falhas`` casos seguidos com falha interrompem a geração
-    (``VariantesInterrompidas`` após salvar). Grava de forma atômica a cada ``a_cada`` casos novos e, em
-    ``finally``, o que faltar (inclusive em Ctrl+C ou erro inesperado). Devolve {"llm", "pendentes",
-    "puladas"}; só grava o arquivo se algo novo foi gerado."""
+    (os demais ficam pendentes). Grava de forma atômica a cada ``a_cada`` casos novos e, em ``finally``,
+    o que faltar (inclusive em Ctrl+C ou erro inesperado). Devolve {"llm", "pendentes", "puladas",
+    "interrompida"}; só grava o arquivo se algo novo foi gerado."""
     caminho = Path(caminho)
     dados = ler_variantes_existentes(caminho)
     contagem = {"llm": 0, "pendentes": 0, "puladas": 0}

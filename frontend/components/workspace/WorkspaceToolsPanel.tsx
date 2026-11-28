@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Vlad Tairovit. Todos os direitos reservados.
+// QuantumOne: uso, cópia e distribuição só com autorização escrita do autor (ver LICENSE).
 "use client";
 
 import type { CSSProperties, ReactNode } from "react";
@@ -31,23 +33,23 @@ export type DiffFilePreview = {
 
 export type QiskitGateRole = "control" | "target" | "swap" | "measure" | "reset" | "gate";
 
-/** One entry per operand (qubit) of an operation; entries of the same operation share `op` and `column`. */
+/** Uma entrada por operando (qubit) de uma operação; entradas da mesma operação compartilham `op` e `column`. */
 export type QiskitPreviewGate = {
   wire: number;
   column: number;
-  /** Instruction name as written in the QASM source (e.g. "cx", "rz", "measure"). */
+  /** Nome da instrução como escrito no QASM (ex.: "cx", "rz", "measure"). */
   label: string;
-  /** Index of the operation this operand belongs to. */
+  /** Índice da operação a que este operando pertence. */
   op?: number;
-  /** How the operand is drawn (control dot, target, swap cross, box...). */
+  /** Como o operando é desenhado (ponto de controle, alvo, cruz de swap, caixa...). */
   role?: QiskitGateRole;
-  /** Short text drawn inside the gate box (e.g. "RZ", "√X", "M"). */
+  /** Texto curto dentro da caixa da porta (ex.: "RZ", "√X", "M"). */
   text?: string;
-  /** Raw parameter list, without the parentheses. */
+  /** Lista de parâmetros como escrita, sem os parênteses. */
   params?: string;
-  /** Lowest and highest wire touched by the operation (for the vertical connector). */
+  /** Menor e maior fio tocados pela operação (para o conector vertical). */
   span?: [number, number];
-  /** Operation runs under a classical condition (`if`). */
+  /** A operação roda sob uma condição clássica (`if`). */
   conditional?: boolean;
 };
 
@@ -99,7 +101,7 @@ function gateText(name: string) {
   }
 }
 
-/** Index of the parenthesis closing the one at `start`, or -1. */
+/** Índice do parêntese que fecha o de `start`, ou -1. */
 function closingParen(text: string, start: number) {
   let depth = 0;
   for (let index = start; index < text.length; index++) {
@@ -110,9 +112,9 @@ function closingParen(text: string, start: number) {
 }
 
 /**
- * Turns an OpenQASM 2/3 program (as exported by Qiskit) into drawable gate entries.
- * Every operation is kept; columns are assigned as-soon-as-possible per wire, so operations on
- * disjoint qubits share a column and a multi-qubit gate blocks every wire between its operands.
+ * Converte um programa OpenQASM 2/3 (como o Qiskit exporta) em portas desenháveis.
+ * Toda operação é mantida; as colunas são atribuídas o mais cedo possível em cada fio, então operações
+ * em qubits disjuntos dividem a coluna e uma porta de vários qubits bloqueia os fios entre seus operandos.
  */
 export function previewGates(qasm: string): QiskitPreviewGate[] {
   const registers = new Map<string, { offset: number; size: number }>();
@@ -121,7 +123,7 @@ export function previewGates(qasm: string): QiskitPreviewGate[] {
   let wires = 0;
   let opIndex = 0;
 
-  // Split into statements, dropping comments and gate/def bodies; brace blocks of if/for are flattened.
+  // Divide em instruções, sem comentários nem corpos de gate/def; blocos de if/for são achatados.
   const source = qasm.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/\/\/[^\n]*/g, "");
   const statements: { text: string; conditional: boolean }[] = [];
   const blocks: boolean[] = [];
@@ -217,7 +219,7 @@ export function previewGates(qasm: string): QiskitPreviewGate[] {
       continue;
     }
 
-    // QASM 2 inline condition: `if(c==1) x q[0];`
+    // Condição em linha do QASM 2: `if(c==1) x q[0];`
     const inlineIf = /^if\s*\(/.exec(text);
     if (inlineIf) {
       const end = closingParen(text, inlineIf[0].length - 1);
@@ -226,11 +228,11 @@ export function previewGates(qasm: string): QiskitPreviewGate[] {
       conditional = true;
     }
 
-    // QASM 3 measurement assignment: `c[0] = measure q[0];` / `bit[2] c = measure q;`
+    // Medição com atribuição do QASM 3: `c[0] = measure q[0];` / `bit[2] c = measure q;`
     const assignedMeasure = /=\s*measure\s+(.+)$/.exec(text);
     if (assignedMeasure) text = `measure ${assignedMeasure[1]}`;
 
-    // QASM 3 gate modifiers: `ctrl @ x a, b;`, `inv @ s q[0];`
+    // Modificadores de porta do QASM 3: `ctrl @ x a, b;`, `inv @ s q[0];`
     let extraControls = 0;
     let inverse = false;
     for (let modifier = /^(ctrl|negctrl|inv|pow)\s*(?:\(([^)]*)\))?\s*@\s*/.exec(text); modifier; modifier = /^(ctrl|negctrl|inv|pow)\s*(?:\(([^)]*)\))?\s*@\s*/.exec(text)) {
@@ -264,7 +266,7 @@ export function previewGates(qasm: string): QiskitPreviewGate[] {
     }
     if (!operandWires.length || operandWires.length !== parts.length) continue;
 
-    // Register broadcast (`h q;`, `cx a, b;` with equally sized registers) expands to one operation per index.
+    // Registrador inteiro (`h q;`, `cx a, b;` com registradores do mesmo tamanho) vira uma operação por índice.
     const count = Math.max(...operandWires.map((list) => list.length));
     if (operandWires.some((list) => list.length !== 1 && list.length !== count)) continue;
     for (let index = 0; index < count; index++) {
@@ -295,7 +297,7 @@ function diffLineMarks(original: string[], proposed: string[]): DiffMarks {
   const m = endB - start;
 
   if (n && m && n * m <= LCS_CELL_LIMIT) {
-    // table[i][j] = LCS length of a[start+i..endA) and b[start+j..endB)
+    // table[i][j] = tamanho da maior subsequência comum de a[start+i..endA) e b[start+j..endB)
     const width = m + 1;
     const table = new Uint32Array((n + 1) * width);
     for (let i = n - 1; i >= 0; i--) {
@@ -343,7 +345,7 @@ async function copyToClipboard(text: string) {
       return true;
     }
   } catch {
-    // Falls back to the legacy path below (e.g. permission denied).
+    // Se falhar (ex.: permissão negada), segue pelo caminho antigo abaixo.
   }
   const previousFocus = document.activeElement as HTMLElement | null;
   const textarea = document.createElement("textarea");
@@ -583,7 +585,7 @@ export default function WorkspaceToolsPanel({
   const heading = tools.find((tool) => tool.id === activeTool)?.label ?? "Ferramenta";
   const selectedDiff = diffFiles.find((file) => file.id === selectedDiffId) ?? diffFiles[0];
   const [copyFeedback, setCopyFeedback] = useState<CopyFeedback>(null);
-  // The parent rebuilds diffFiles on every render, so memoize on the text itself, not on object identity.
+  // O componente pai recria diffFiles a cada renderização: a memoização usa o texto, não a identidade do objeto.
   const hasDiff = Boolean(selectedDiff);
   const originalText = selectedDiff?.originalLines.join("\n") ?? "";
   const proposedText = selectedDiff?.proposedLines.join("\n") ?? "";

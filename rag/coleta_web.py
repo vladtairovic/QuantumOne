@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Vlad Tairovit. Todos os direitos reservados.
+# QuantumOne: uso, cópia e distribuição só com autorização escrita do autor (ver LICENSE).
 """Coleta administrativa de documentação, restrita a uma allowlist de domínios.
 
 Não é usada durante perguntas: só roda pela sincronização manual/em lote

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Vlad Tairovit. Todos os direitos reservados.
+// QuantumOne: uso, cópia e distribuição só com autorização escrita do autor (ver LICENSE).
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
@@ -103,7 +105,7 @@ function Intro({ close }: { close: () => void }) {
     document.addEventListener("visibilitychange", visibilityChanged, { signal: lifetime.signal });
     window.addEventListener("pointerdown", startSound, { signal: lifetime.signal });
     window.addEventListener("keydown", startSound, { signal: lifetime.signal });
-    // Count all five seconds from the first rendered scene, including on a cold load.
+    // Conta os cinco segundos a partir da primeira cena desenhada, mesmo no primeiro carregamento.
     fallbackTimer = window.setTimeout(startProjection, 4000);
     void load();
     return () => {

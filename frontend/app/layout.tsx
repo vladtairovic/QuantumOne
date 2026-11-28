@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Vlad Tairovit. Todos os direitos reservados.
+// QuantumOne: uso, cópia e distribuição só com autorização escrita do autor (ver LICENSE).
 import type { Metadata } from "next";
 import { Montserrat } from "next/font/google";
 import StartupSplash from "@/components/layout/StartupSplash";
@@ -20,6 +22,9 @@ export const metadata: Metadata = {
   title: "QuantumOne",
   description:
     "Ferramenta inteligente para análise e otimização de código quântico.",
+  authors: [{ name: "Vlad Tairovit" }],
+  creator: "Vlad Tairovit",
+  other: { copyright: "Copyright © 2026 Vlad Tairovit. Todos os direitos reservados." },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
