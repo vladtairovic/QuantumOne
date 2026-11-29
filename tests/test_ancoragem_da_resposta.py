@@ -32,6 +32,14 @@ def test_distribuicao_ideal_na_ordem_de_bits_do_qiskit():
     assert fatos_do_codigo("isto não é um circuito", "python") == {}
 
 
+def test_estados_passo_a_passo_na_ordem_do_qiskit():
+    bell = "from qiskit import QuantumCircuit\nqc = QuantumCircuit(2)\nqc.h(0)\nqc.cx(0, 1)\nqc.measure_all()\n"
+    assert fatos_do_codigo(bell, "python")["estados"] == ["após h(0): 0.7071|00⟩ + 0.7071|01⟩",
+                                                          "após cx(0, 1): 0.7071|00⟩ + 0.7071|11⟩"]
+    grande = "from qiskit import QuantumCircuit\nqc = QuantumCircuit(5)\nqc.h(0)\n"
+    assert fatos_do_codigo(grande, "python")["estados"] is None
+
+
 def test_distribuicao_ideal_recusa_circuito_grande():
     from qiskit import QuantumCircuit
     assert distribuicao_ideal(QuantumCircuit(13)) is None

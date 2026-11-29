@@ -9,7 +9,39 @@ from qiskit.quantum_info import Statevector
 
 MAX_QUBITS_DISTRIBUICAO = 12
 MAX_RESULTADOS = 16
+MAX_QUBITS_ESTADOS = 4
+MAX_PASSOS_ESTADOS = 12
 _IGNORAR = {"barrier", "measure"}
+
+
+def _coeficiente(amplitude):
+    real, imaginario = round(amplitude.real, 4), round(amplitude.imag, 4)
+    if abs(imaginario) < 1e-4:
+        return "" if abs(real - 1) < 1e-4 else ("-" if abs(real + 1) < 1e-4 else f"{real:g}")
+    if abs(real) < 1e-4:
+        return f"{imaginario:g}i"
+    return f"({real:g}{imaginario:+g}i)"
+
+
+def _ket(estado, num_qubits):
+    termos = [f"{_coeficiente(a)}|{i:0{num_qubits}b}⟩" for i, a in enumerate(estado.data) if abs(a) > 1e-9]
+    return " + ".join(termos).replace("+ -", "- ")
+
+
+def estados_passo_a_passo(circuito):
+    """Estado após cada porta (ordem do Qiskit, |q_{n-1}…q_0⟩) para circuitos pequenos; None nos demais."""
+    portas = [i for i in circuito.data if i.operation.name not in _IGNORAR]
+    if (circuito.num_qubits > MAX_QUBITS_ESTADOS or not portas or len(portas) > MAX_PASSOS_ESTADOS
+            or circuito.num_parameters or _medicoes_terminais(circuito) is None):
+        return None
+    estado = Statevector.from_label("0" * circuito.num_qubits)
+    passos = []
+    for instrucao in portas:
+        qubits = [circuito.find_bit(q).index for q in instrucao.qubits]
+        estado = estado.evolve(instrucao.operation, qargs=qubits)
+        passos.append(f"após {instrucao.operation.name}({', '.join(map(str, qubits))}): "
+                      f"{_ket(estado, circuito.num_qubits)}")
+    return passos
 
 
 def _medicoes_terminais(circuito):
@@ -84,6 +116,6 @@ def fatos_do_codigo(codigo, formato):
             from .python_parser import carregar_circuito_python
             circuito = carregar_circuito_python(codigo)
         return {"qubits": circuito.num_qubits, "bits_classicos": circuito.num_clbits,
-                "distribuicao_ideal": distribuicao_ideal(circuito)}
+                "distribuicao_ideal": distribuicao_ideal(circuito), "estados": estados_passo_a_passo(circuito)}
     except Exception:  # fatos são complemento: sem eles a análise segue igual
         return {}

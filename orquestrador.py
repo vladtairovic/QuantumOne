@@ -433,6 +433,11 @@ def _bloco_circuitos(circuitos, codigos=None):
                               f"exato, sem ruído e sem amostragem; ordem de bits do Qiskit, qubit 0 à direita): {resultados}"
                               + (f" e mais {distribuicao['omitidos']} resultados menores" if distribuicao.get("omitidos") else "")
                               + ".")
+            estados = (o.get("fatos") or {}).get("estados")
+            if estados:
+                linhas.append("Estado após cada porta, calculado pelo Qiskit (vetor de estado exato; kets na ordem do "
+                              "Qiskit |q_n-1…q_0⟩, qubit 0 à direita; use exatamente estes estados):\n"
+                              + "\n".join(f"- {passo}" for passo in estados))
             if o.get("estrategia_aplicada") == "original":
                 linhas.append("Circuito otimizado: igual ao corrigido (o motor não encontrou redução segura).")
             elif o.get("circuito_otimizado_qasm"):
@@ -526,7 +531,9 @@ def montar_prompt(mensagem, interpretacao, classificados, documentos, circuitos,
         partes.append("<conteudo_de_arquivos>\n" + "\n\n".join(trechos) + "\n</conteudo_de_arquivos>")
     if circuitos:
         partes.append("<resultados_qiskit>\n" + _bloco_circuitos(circuitos, codigos) + "\n</resultados_qiskit>")
-    partes.append("<base_local>\n" + (contexto_local or "(nenhum trecho relevante na base local)") + "\n</base_local>")
+    partes.append("<base_local>\n(Trechos recuperados para esta pergunta; não são a base inteira: conclusões sobre o "
+                  "que existe ou não valem só para estes trechos.)\n"
+                  + (contexto_local or "(nenhum trecho relevante na base local)") + "\n</base_local>")
     partes.append("<internet>\n" + (contexto_web or "(pesquisa na internet não executada ou sem resultados)") + "\n</internet>")
     antigas = sorted(set(_APIS_REMOVIDAS.findall((contexto_local or "") + "\n" + (contexto_web or ""))))
     if antigas:
