@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "author": "Vlad Tairovit",
-  "license": "UNLICENSED",
+  "license": "SEE LICENSE IN ../LICENSE",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

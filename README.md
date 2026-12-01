@@ -9,7 +9,7 @@ quânticos em uma única plataforma.
 
 `Qiskit 2.6` · `IA generativa` · `RAG` · `até 30 qubits` · `FastAPI` · `Next.js 16` · `Docker`
 
-Criado por **Vlad Tairovit**. Software proprietário, todos os direitos reservados ([licença](#licença-e-autoria)).
+Criado por **Vlad Tairovit**. Licenciado sob a [PolyForm Strict 1.0.0](#licença-e-autoria).
 
 ---
 
@@ -34,7 +34,8 @@ Criado por **Vlad Tairovit**. Software proprietário, todos os direitos reservad
 9. [Estrutura do repositório](#estrutura-do-repositório)
 10. [Limitações conhecidas](#limitações-conhecidas)
 11. [Documentação detalhada](#documentação-detalhada)
-12. [Licença e autoria](#licença-e-autoria)
+12. [Contribuidores](#contribuidores)
+13. [Licença e autoria](#licença-e-autoria)
 
 ---
 
@@ -94,8 +95,8 @@ as imagens e os modelos, e deixe o Docker Desktop aberto. A API usa até 4 GB de
 
 ### 2. Clone o repositório
 
-A conta precisa ter acesso ao repositório (dona ou colaboradora convidada) e autorização escrita do autor:
-clonar, copiar ou distribuir o projeto sem ela é proibido pela [licença](#licença-e-autoria).
+A [licença](#licença-e-autoria) permite usar o projeto apenas para fins não comerciais; distribuí-lo,
+modificá-lo ou criar obras derivadas exige autorização escrita do autor.
 
 ```powershell
 gh auth login
@@ -412,7 +413,7 @@ análise completa, de 40 s a pouco mais de 1 min. Detalhes, demais camadas e com
 ├── docs/                           documentação técnica detalhada
 ├── compose.yaml, Dockerfile        implantação com Docker
 ├── .env.example                    modelo de configuração (copie para .env)
-└── LICENSE                         licença proprietária (todos os direitos reservados)
+└── LICENSE                         licença PolyForm Strict 1.0.0
 ```
 
 ## Limitações conhecidas
@@ -441,12 +442,28 @@ análise completa, de 40 s a pouco mais de 1 min. Detalhes, demais camadas e com
 | [BENCHMARKS.md](docs/BENCHMARKS.md) | Resultados, problemas resolvidos e limitações. |
 | [circuitos-grandes.md](docs/circuitos-grandes.md) | Limites e estratégias para circuitos grandes. |
 
+## Contribuidores
+
+O QuantumOne reúne trabalhos destas pessoas, que contribuíram para o projeto:
+
+| Contribuidor | Repositório de origem | Contribuição |
+|---|---|---|
+| [julia-deeck](https://github.com/julia-deeck) | [agente-rag-otimizacao-codigo-front](https://github.com/julia-deeck/agente-rag-otimizacao-codigo-front) | Versão inicial do frontend e do design. |
+| [dudurfmaia](https://github.com/dudurfmaia) | [QuantumOne---CLI](https://github.com/dudurfmaia/QuantumOne---CLI) | CLI e versão inicial do ChromaDB. |
+| [Guilherme-Ximenes](https://github.com/Guilherme-Ximenes) | [GrowUP---Qiskit](https://github.com/Guilherme-Ximenes/GrowUP---Qiskit) | Integração com o Qiskit. |
+
 ## Licença e autoria
 
-Copyright © 2026 **Vlad Tairovit**. Todos os direitos reservados.
+Copyright © 2026 **Vlad Tairovit**.
 
-O QuantumOne é software proprietário, de autoria e titularidade de Vlad Tairovit. Sem autorização prévia e
-escrita do autor, é proibido clonar, copiar, distribuir, criar forks ou obras derivadas e usar o código-fonte
-para criar projetos semelhantes. Todo uso autorizado deve manter os créditos ao autor. Os termos completos,
-em português e em inglês, estão no arquivo [LICENSE](LICENSE). Bibliotecas de terceiros (Qiskit, FastAPI,
-Next.js e outras) seguem as licenças de seus próprios titulares.
+O QuantumOne é distribuído sob a [PolyForm Strict License 1.0.0](https://polyformproject.org/licenses/strict/1.0.0),
+uma licença padrão, gratuita e de uso internacional. O texto completo está no arquivo [LICENSE](LICENSE). Em resumo:
+
+- **Permitido:** usar o software para fins não comerciais (estudo, pesquisa, testes, projetos pessoais e uso
+  por instituições de ensino, pesquisa e organizações sem fins lucrativos).
+- **Proibido:** uso comercial, distribuir o software, modificá-lo, criar forks ou obras derivadas e
+  sublicenciá-lo.
+- **Obrigatório:** manter o aviso `Required Notice: Copyright (c) 2026 Vlad Tairovit`, que dá o crédito ao autor.
+
+Qualquer uso fora desses termos, inclusive comercial, exige autorização escrita do autor. Bibliotecas de
+terceiros (Qiskit, FastAPI, Next.js e outras) seguem as licenças de seus próprios titulares.
