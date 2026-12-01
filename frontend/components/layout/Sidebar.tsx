@@ -351,7 +351,6 @@ export default function Sidebar({
         <span className="sidebar-status" />
       </div>
 
-      <p className="sidebar-credit">© 2026 Vlad Tairovit</p>
     </aside>
   );
 }

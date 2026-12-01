@@ -5234,21 +5234,3 @@ html[data-reduced-motion="true"] .analysis-live-status-pulse { animation: none; 
   .analysis-live-status-heading { flex-wrap: wrap; }
   .analysis-circuit { padding: 9px; }
 }
-
-/* Crédito de autoria no rodapé da barra lateral */
-.sidebar-credit {
-  margin: 8px 8px 0;
-  overflow: hidden;
-  color: #7f7690;
-  font-size: 9.5px;
-  line-height: 1.4;
-  letter-spacing: .02em;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.quantum-sidebar.is-collapsed .sidebar-credit { display: none; }
-
-@media (max-width: 560px) {
-  .quantum-sidebar .sidebar-credit { display: none; }
-}
