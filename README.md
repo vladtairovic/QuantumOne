@@ -87,7 +87,6 @@ O repositório não traz o `.env`: ele guarda a sua chave de API e fica só na s
 |---|---|---|
 | [Docker Desktop](https://www.docker.com/products/docker-desktop/) | Roda a API, o ChromaDB, o Redis e a interface | Sim |
 | [Git](https://git-scm.com/) | Clonar o repositório | Sim |
-| [GitHub CLI](https://cli.github.com/) (`gh`) ou um token do GitHub | Entrar na conta, pois o repositório é privado | Sim |
 | Python 3.10 ou superior | Usar a CLI interativa `qone` | Só para a CLI |
 
 No Windows, o Docker Desktop usa o WSL 2 (o instalador oferece habilitar). Reserve cerca de 10 GB livres para
@@ -99,9 +98,8 @@ A [licença](#licença-e-autoria) permite usar o projeto apenas para fins não c
 modificá-lo ou criar obras derivadas exige autorização escrita do autor.
 
 ```powershell
-gh auth login
-gh repo clone vladtairovic/QuantumOne-atual
-cd QuantumOne-atual
+git clone https://github.com/vladtairovic/QuantumOne.git
+cd QuantumOne
 ```
 
 ### 3. Crie o `.env` a partir do modelo
