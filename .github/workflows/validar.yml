@@ -17,6 +17,10 @@ jobs:
   containers-reais:
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    env:
+      # Os runners de repositórios privados têm 2 CPUs; o compose reserva 4 por padrão.
+      API_CPU_LIMIT: "2"
+      OMP_NUM_THREADS: "2"
     steps:
       # Ações fixadas pelo commit (a tag pode ser movida); a versão correspondente fica no comentário.
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
